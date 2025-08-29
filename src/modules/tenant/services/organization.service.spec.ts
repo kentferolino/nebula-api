@@ -1,15 +1,22 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  ConflictException,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { OrganizationService } from './organization.service';
-import { Organization, SubscriptionPlan, SubscriptionStatus } from '../entities/organization.entity';
+import {
+  Organization,
+  SubscriptionPlan,
+  SubscriptionStatus,
+} from '../entities/organization.entity';
+import { Company } from '../entities/company.entity';
 import { CreateOrganizationInput } from '../dto/create-organization.input';
 import { UpdateOrganizationInput } from '../dto/update-organization.input';
 
 describe('OrganizationService', () => {
   let service: OrganizationService;
-  let repository: Repository<Organization>;
 
   const mockOrganization: Partial<Organization> = {
     id: 'test-id',
@@ -45,9 +52,6 @@ describe('OrganizationService', () => {
     }).compile();
 
     service = module.get<OrganizationService>(OrganizationService);
-    repository = module.get<Repository<Organization>>(
-      getRepositoryToken(Organization),
-    );
   });
 
   afterEach(() => {
@@ -75,6 +79,7 @@ describe('OrganizationService', () => {
         ...createInput,
         subscriptionPlan: SubscriptionPlan.FREE,
         subscriptionStatus: SubscriptionStatus.TRIALING,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         trialEndsAt: expect.any(Date),
         settings: {},
       });
@@ -95,7 +100,10 @@ describe('OrganizationService', () => {
 
   describe('findAll', () => {
     it('should return all organizations', async () => {
-      const organizations = [mockOrganization, { ...mockOrganization, id: '2' }];
+      const organizations = [
+        mockOrganization,
+        { ...mockOrganization, id: '2' },
+      ];
       mockRepository.find.mockResolvedValue(organizations);
 
       const result = await service.findAll();
@@ -279,9 +287,9 @@ describe('OrganizationService', () => {
       const orgWithCompanies = {
         ...mockOrganization,
         companies: [
-          { id: '1', isActive: true },
-          { id: '2', isActive: true },
-          { id: '3', isActive: false },
+          { id: '1', isActive: true } as Company,
+          { id: '2', isActive: true } as Company,
+          { id: '3', isActive: false } as Company,
         ],
         trialEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
       };
@@ -309,6 +317,7 @@ describe('OrganizationService', () => {
       expect(result).toEqual({
         totalCompanies: 0,
         activeCompanies: 0,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         daysUntilTrialEnds: expect.any(Number),
       });
     });

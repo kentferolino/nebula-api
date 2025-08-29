@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import {
   UnauthorizedException,
   ConflictException,
@@ -19,10 +18,6 @@ jest.mock('bcrypt');
 
 describe('AuthService', () => {
   let service: AuthService;
-  let userRepository: Repository<User>;
-  let refreshTokenRepository: Repository<RefreshToken>;
-  let jwtService: JwtService;
-  let configService: ConfigService;
 
   const mockUser: Partial<User> = {
     id: 'user-id',
@@ -30,7 +25,7 @@ describe('AuthService', () => {
     password: 'hashedPassword',
     firstName: 'Test',
     lastName: 'User',
-    role: 'customer' as any,
+    role: 'customer' as User['role'],
     isActive: true,
     emailVerified: true,
     createdAt: new Date(),
@@ -91,12 +86,6 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    userRepository = module.get<Repository<User>>(getRepositoryToken(User));
-    refreshTokenRepository = module.get<Repository<RefreshToken>>(
-      getRepositoryToken(RefreshToken),
-    );
-    jwtService = module.get<JwtService>(JwtService);
-    configService = module.get<ConfigService>(ConfigService);
 
     // Reset mocks
     jest.clearAllMocks();
@@ -225,7 +214,8 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException for inactive user', async () => {
-      const inactiveUser = { ...mockUser, isActive: false };
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const inactiveUser: any = { ...mockUser, isActive: false };
       mockUserRepository.findOne.mockResolvedValue(inactiveUser);
 
       await expect(service.login(loginInput)).rejects.toThrow(

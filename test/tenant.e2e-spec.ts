@@ -145,6 +145,7 @@ describe('Tenant Management (e2e)', () => {
     const hashedPassword = await bcrypt.hash('TestPassword123!', 10);
 
     // Create super admin
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
     const [superAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
@@ -155,6 +156,7 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create organization admin
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
     const [orgAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
@@ -165,6 +167,7 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create regular user
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
     const [regularUser] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
@@ -195,6 +198,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     superAdminToken = superAdminRes.body.data?.login?.accessToken;
 
     // Get admin token
@@ -209,6 +213,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     adminToken = adminRes.body.data?.login?.accessToken;
 
     // Get user token
@@ -223,6 +228,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     userToken = userRes.body.data?.login?.accessToken;
   });
 
@@ -421,7 +427,9 @@ describe('Tenant Management (e2e)', () => {
           })
           .expect(200)
           .expect((res: request.Response) => {
-            const body = res.body as GraphQLResponse<{ organizationBySlug: OrganizationData['organization'] }>;
+            const body = res.body as GraphQLResponse<{
+              organizationBySlug: OrganizationData['organization'];
+            }>;
             expect(body.data).toBeDefined();
             expect(body.data!.organizationBySlug).toBeDefined();
             expect(body.data!.organizationBySlug!.slug).toBe('test-org-1');
@@ -684,11 +692,17 @@ describe('Tenant Management (e2e)', () => {
           })
           .expect(200)
           .expect((res: request.Response) => {
-            const body = res.body as GraphQLResponse<{ companiesByOrganization: CompanyData['companies'] }>;
+            const body = res.body as GraphQLResponse<{
+              companiesByOrganization: CompanyData['companies'];
+            }>;
             expect(body.data).toBeDefined();
             expect(body.data!.companiesByOrganization).toBeDefined();
-            expect(Array.isArray(body.data!.companiesByOrganization)).toBe(true);
-            expect(body.data!.companiesByOrganization!.length).toBeGreaterThan(0);
+            expect(Array.isArray(body.data!.companiesByOrganization)).toBe(
+              true,
+            );
+            expect(body.data!.companiesByOrganization!.length).toBeGreaterThan(
+              0,
+            );
           });
       });
 
@@ -774,9 +788,7 @@ describe('Tenant Management (e2e)', () => {
             const body = res.body as GraphQLResponse<CompanyData>;
             expect(body.data).toBeDefined();
             expect(body.data!.updateCompany).toBeDefined();
-            expect(body.data!.updateCompany!.name).toBe(
-              'Updated Test Company',
-            );
+            expect(body.data!.updateCompany!.name).toBe('Updated Test Company');
           });
       });
     });

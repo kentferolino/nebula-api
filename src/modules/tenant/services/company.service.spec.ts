@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import {
   ConflictException,
   NotFoundException,
@@ -11,12 +10,14 @@ import { Company } from '../entities/company.entity';
 import { OrganizationService } from './organization.service';
 import { CreateCompanyInput } from '../dto/create-company.input';
 import { UpdateCompanyInput } from '../dto/update-company.input';
-import { SubscriptionPlan, SubscriptionStatus } from '../entities/organization.entity';
+import {
+  Organization,
+  SubscriptionPlan,
+  SubscriptionStatus,
+} from '../entities/organization.entity';
 
 describe('CompanyService', () => {
   let service: CompanyService;
-  let repository: Repository<Company>;
-  let organizationService: OrganizationService;
 
   const mockOrganization = {
     id: 'org-id',
@@ -35,7 +36,7 @@ describe('CompanyService', () => {
     timezone: 'UTC',
     isActive: true,
     settings: {},
-    organization: mockOrganization as any,
+    organization: mockOrganization as Organization,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -68,8 +69,6 @@ describe('CompanyService', () => {
     }).compile();
 
     service = module.get<CompanyService>(CompanyService);
-    repository = module.get<Repository<Company>>(getRepositoryToken(Company));
-    organizationService = module.get<OrganizationService>(OrganizationService);
   });
 
   afterEach(() => {
@@ -394,6 +393,7 @@ describe('CompanyService', () => {
 
       expect(result).toEqual({
         isActive: mockCompany.isActive,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         daysSinceCreation: expect.any(Number),
         organization: {
           id: 'org-id',
