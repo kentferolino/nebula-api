@@ -8,6 +8,43 @@ type AuthResponse {
   user: UserType!
 }
 
+type CompanyStatsType {
+  daysSinceCreation: Int!
+  isActive: Boolean!
+  organization: OrganizationBasicType!
+}
+
+type CompanyType {
+  code: String!
+  createdAt: DateTime!
+  currency: String!
+  id: ID!
+  isActive: Boolean!
+  logoUrl: String
+  name: String!
+  organizationId: ID!
+  timezone: String!
+  updatedAt: DateTime!
+  website: String
+}
+
+input CreateCompanyInput {
+  code: String!
+  currency: String! = "USD"
+  logoUrl: String
+  name: String!
+  organizationId: ID!
+  timezone: String! = "UTC"
+  website: String
+}
+
+input CreateOrganizationInput {
+  email: String!
+  name: String!
+  slug: String!
+  stripeCustomerId: String
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -20,16 +57,60 @@ input LoginInput {
 
 type Mutation {
   changePassword(currentPassword: String!, newPassword: String!): Boolean!
+  createCompany(input: CreateCompanyInput!): CompanyType!
+  createOrganization(input: CreateOrganizationInput!): OrganizationType!
   login(input: LoginInput!): AuthResponse!
   logout(refreshToken: String!): Boolean!
   refreshToken(refreshToken: String!): AuthResponse!
   register(input: RegisterInput!): AuthResponse!
+  removeCompany(id: ID!): Boolean!
+  removeOrganization(id: ID!): Boolean!
   revokeAllTokens: Boolean!
+  toggleCompanyActive(id: ID!): CompanyType!
+  updateCompany(input: UpdateCompanyInput!): CompanyType!
+  updateOrganization(input: UpdateOrganizationInput!): OrganizationType!
+}
+
+type OrganizationBasicType {
+  id: ID!
+  name: String!
+  subscriptionPlan: String!
+}
+
+type OrganizationStatsType {
+  activeCompanies: Int!
+  daysUntilTrialEnds: Int
+  totalCompanies: Int!
+}
+
+type OrganizationType {
+  companies: [CompanyType!]
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  name: String!
+  slug: String!
+  stripeCustomerId: String
+  stripeSubscriptionId: String
+  subscriptionPlan: SubscriptionPlan!
+  subscriptionStatus: SubscriptionStatus!
+  trialEndsAt: DateTime
+  updatedAt: DateTime!
 }
 
 type Query {
+  companies(organizationId: ID): [CompanyType!]!
+  companiesByOrganization(organizationId: ID!): [CompanyType!]!
+  company(id: ID!): CompanyType!
+  companyByCode(code: String!, organizationId: ID!): CompanyType!
+  companyStats(id: ID!): CompanyStatsType!
   health: String!
   me: UserType!
+  myCompanies: [CompanyType!]!
+  organization(id: ID!): OrganizationType!
+  organizationBySlug(slug: String!): OrganizationType!
+  organizationStats(id: ID!): OrganizationStatsType!
+  organizations: [OrganizationType!]!
   version: String!
 }
 
@@ -40,6 +121,41 @@ input RegisterInput {
   lastName: String
   organizationId: String
   password: String!
+}
+
+"""Organization subscription plan levels"""
+enum SubscriptionPlan {
+  ENTERPRISE
+  FREE
+  GROWTH
+  STARTER
+}
+
+"""Organization subscription status"""
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  PAST_DUE
+  TRIALING
+}
+
+input UpdateCompanyInput {
+  code: String
+  currency: String = "USD"
+  id: ID!
+  logoUrl: String
+  name: String
+  organizationId: ID
+  timezone: String = "UTC"
+  website: String
+}
+
+input UpdateOrganizationInput {
+  email: String
+  id: ID!
+  name: String
+  slug: String
+  stripeCustomerId: String
 }
 
 type UserType {

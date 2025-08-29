@@ -9,6 +9,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
 import { User } from './entities/user.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { RolesGuard } from './guards/roles.guard';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -25,7 +27,14 @@ import { RefreshToken } from './entities/refresh-token.entity';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, AuthResolver, JwtStrategy, RefreshTokenStrategy],
-  exports: [AuthService, JwtModule],
+  providers: [
+    AuthService,
+    AuthResolver,
+    JwtStrategy,
+    RefreshTokenStrategy,
+    RolesGuard,
+    JwtAuthGuard,
+  ],
+  exports: [AuthService, JwtModule, RolesGuard, JwtAuthGuard],
 })
 export class AuthModule {}
