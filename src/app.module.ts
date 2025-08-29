@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -20,6 +20,8 @@ import * as redisStore from 'cache-manager-ioredis';
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TenantModule } from './modules/tenant/tenant.module';
+import { TenantCommonModule } from './common/tenant/tenant-common.module';
+import { TenantContextMiddleware } from './common/tenant/middleware/tenant-context.middleware';
 
 @Module({
   imports: [
@@ -86,6 +88,7 @@ import { TenantModule } from './modules/tenant/tenant.module';
     WinstonModule.forRoot(winstonConfig),
 
     // Feature Modules
+    TenantCommonModule, // Must be before other modules that use tenant context
     HealthModule,
     AuthModule,
     TenantModule,
@@ -93,4 +96,12 @@ import { TenantModule } from './modules/tenant/tenant.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    // Apply tenant context middleware to all routes except health checks
+    consumer
+      .apply(TenantContextMiddleware)
+      .exclude('/health', '/health/(.*)')
+      .forRoutes('*');
+  }
+}

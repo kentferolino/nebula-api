@@ -214,7 +214,6 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException for inactive user', async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const inactiveUser: any = { ...mockUser, isActive: false };
       mockUserRepository.findOne.mockResolvedValue(inactiveUser);
 

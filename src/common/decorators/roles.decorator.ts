@@ -13,5 +13,8 @@ export enum Role {
   STAFF = 'staff',
 }
 
+// Export alias for backward compatibility
+export { Role as UserRole };
+
 export const ROLES_KEY = 'roles';
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);

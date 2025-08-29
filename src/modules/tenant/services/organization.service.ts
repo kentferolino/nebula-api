@@ -22,7 +22,7 @@ export class OrganizationService {
   ) {}
 
   async create(input: CreateOrganizationInput): Promise<Organization> {
-    // Check if slug already exists
+    // Check if slug already exists (super admin can check globally)
     const existing = await this.organizationRepository.findOne({
       where: { slug: input.slug },
     });
@@ -41,10 +41,12 @@ export class OrganizationService {
       settings: {},
     });
 
+    // Note: Organizations don't have organizationId as they ARE the organization
     return this.organizationRepository.save(organization);
   }
 
   async findAll(): Promise<Organization[]> {
+    // Use tenant repository which will handle super admin cross-tenant access
     return this.organizationRepository.find({
       relations: ['companies'],
       order: { createdAt: 'DESC' },
@@ -52,6 +54,7 @@ export class OrganizationService {
   }
 
   async findOne(id: string): Promise<Organization> {
+    // Use tenant repository to ensure proper access control
     const organization = await this.organizationRepository.findOne({
       where: { id },
       relations: ['companies'],
@@ -107,7 +110,7 @@ export class OrganizationService {
       );
     }
 
-    await this.organizationRepository.remove(organization);
+    await this.organizationRepository.delete({ id });
     return true;
   }
 

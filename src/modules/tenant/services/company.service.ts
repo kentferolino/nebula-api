@@ -49,6 +49,7 @@ export class CompanyService {
   async findAll(organizationId?: string): Promise<Company[]> {
     const where = organizationId ? { organizationId } : {};
 
+    // Use tenant repository which will automatically filter by tenant context
     return this.companyRepository.find({
       where,
       relations: ['organization'],
@@ -121,8 +122,8 @@ export class CompanyService {
   }
 
   async remove(id: string): Promise<boolean> {
-    const company = await this.findOne(id);
-    await this.companyRepository.remove(company);
+    await this.findOne(id); // Verify company exists
+    await this.companyRepository.delete({ id });
     return true;
   }
 
