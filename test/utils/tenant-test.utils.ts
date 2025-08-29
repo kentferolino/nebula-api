@@ -3,7 +3,10 @@ import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { ITenantContext, ISystemContext } from '../../src/common/tenant/types/tenant-context.types';
+import {
+  ITenantContext,
+  ISystemContext,
+} from '../../src/common/tenant/types/tenant-context.types';
 import { Organization } from '../../src/modules/tenant/entities/organization.entity';
 import { Company } from '../../src/modules/tenant/entities/company.entity';
 import { AsyncLocalStorage } from 'async_hooks';
@@ -116,7 +119,9 @@ export function createMockGqlExecutionContext(
 /**
  * Create a mock AsyncLocalStorage for testing
  */
-export function createMockAsyncLocalStorage<T>(): jest.Mocked<AsyncLocalStorage<T>> {
+export function createMockAsyncLocalStorage<T>(): jest.Mocked<
+  AsyncLocalStorage<T>
+> {
   let store: T | undefined;
 
   return {
@@ -153,7 +158,9 @@ export async function runWithMockTenantContext<T>(
   context: ITenantContext | ISystemContext,
   fn: () => T | Promise<T>,
 ): Promise<T> {
-  const asyncLocalStorage = createMockAsyncLocalStorage<ITenantContext | ISystemContext>();
+  const asyncLocalStorage = createMockAsyncLocalStorage<
+    ITenantContext | ISystemContext
+  >();
   return asyncLocalStorage.run(context, fn);
 }
 
@@ -185,7 +192,7 @@ export async function createTenantTestModule(
  */
 export function createMockCacheManager() {
   const cache = new Map();
-  
+
   return {
     get: jest.fn((key: string) => Promise.resolve(cache.get(key))),
     set: jest.fn((key: string, value: any, ttl?: number) => {
@@ -206,7 +213,7 @@ export function createMockCacheManager() {
     wrap: jest.fn(async (key: string, fn: () => Promise<any>, ttl?: number) => {
       const cached = cache.get(key);
       if (cached) return cached;
-      
+
       const value = await fn();
       cache.set(key, value);
       if (ttl) {
@@ -226,17 +233,20 @@ export function assertTenantFilters(
   companyId?: string,
 ): void {
   expect(queryBuilder.andWhere).toHaveBeenCalled();
-  
+
   const calls = queryBuilder.andWhere.mock.calls;
-  const hasOrgFilter = calls.some((call: any[]) => 
-    call[0].includes('organizationId') && call[1]?.organizationId === organizationId
+  const hasOrgFilter = calls.some(
+    (call: any[]) =>
+      call[0].includes('organizationId') &&
+      call[1]?.organizationId === organizationId,
   );
-  
+
   expect(hasOrgFilter).toBe(true);
-  
+
   if (companyId) {
-    const hasCompanyFilter = calls.some((call: any[]) =>
-      call[0].includes('companyId') && call[1]?.companyId === companyId
+    const hasCompanyFilter = calls.some(
+      (call: any[]) =>
+        call[0].includes('companyId') && call[1]?.companyId === companyId,
     );
     expect(hasCompanyFilter).toBe(true);
   }
@@ -247,7 +257,9 @@ export function assertTenantFilters(
  */
 export function createTestJwtToken(payload: any): string {
   // Simple base64 encoding for testing - NOT for production use
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
+  ).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const signature = 'test-signature';
   return `${header}.${body}.${signature}`;
@@ -257,7 +269,7 @@ export function createTestJwtToken(payload: any): string {
  * Wait for async operations to complete
  */
 export function waitForAsync(ms: number = 0): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**

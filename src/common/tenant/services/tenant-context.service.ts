@@ -1,4 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
+import { UserRole } from '../../decorators/roles.decorator';
 import { AsyncLocalStorage } from 'async_hooks';
 import {
   ITenantContext,
@@ -71,7 +72,7 @@ export class TenantContextService {
           organizationId: context.organizationId,
           companyId: context.companyId,
           userId: context.userId,
-          role: 'system' as any, // System operations have special role
+          role: 'system' as UserRole, // System operations have special role
         };
       }
     }
@@ -149,7 +150,7 @@ export class TenantContextService {
    * Run a function without any context (for public endpoints)
    */
   async runWithoutContext<T>(fn: () => Promise<T>): Promise<T> {
-    return this.asyncLocalStorage.run(undefined as any, fn);
+    return this.asyncLocalStorage.run(undefined as never, fn);
   }
 
   /**

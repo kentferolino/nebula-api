@@ -188,7 +188,7 @@ export class TenantQueryBuilderService {
         );
 
         return repository.delete({
-          ...(criteria as any),
+          ...criteria,
           ...tenantConditions,
         });
       },

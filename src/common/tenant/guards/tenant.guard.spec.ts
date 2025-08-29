@@ -1,13 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Reflector } from '@nestjs/core';
-import { ExecutionContext, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { TenantGuard } from './tenant.guard';
 import { TenantContextService } from '../services/tenant-context.service';
 import { TenantTestFactory } from '../../../../test/factories/tenant-test.factory';
-import { createMockExecutionContext, createMockGqlExecutionContext } from '../../../../test/utils/tenant-test.utils';
-import { OrganizationId, CompanyId, toOrganizationId, toCompanyId } from '../types/tenant-context.types';
+import {
+  createMockExecutionContext,
+  createMockGqlExecutionContext,
+} from '../../../../test/utils/tenant-test.utils';
+import { toOrganizationId, toCompanyId } from '../types/tenant-context.types';
 import { UserRole } from '../../decorators/roles.decorator';
-import { REQUIRE_TENANT_ACCESS_KEY, TENANT_SCOPE_KEY } from '../decorators/require-tenant.decorator';
 
 describe('TenantGuard', () => {
   let guard: TenantGuard;
@@ -30,7 +32,8 @@ describe('TenantGuard', () => {
     }).compile();
 
     guard = module.get<TenantGuard>(TenantGuard);
-    tenantContextService = module.get<TenantContextService>(TenantContextService);
+    tenantContextService =
+      module.get<TenantContextService>(TenantContextService);
     reflector = module.get<Reflector>(Reflector);
     TenantTestFactory.resetIdCounter();
   });
@@ -60,10 +63,13 @@ describe('TenantGuard', () => {
 
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should deny access for unauthenticated user', async () => {
@@ -72,7 +78,9 @@ describe('TenantGuard', () => {
 
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-      await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
+      void expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should deny access when tenant context is missing', async () => {
@@ -88,7 +96,9 @@ describe('TenantGuard', () => {
 
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-      await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      void expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should allow access when tenant access is not required', async () => {
@@ -98,7 +108,7 @@ describe('TenantGuard', () => {
       // No tenant access required
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
 
-      const result = await guard.canActivate(context);
+      const result = guard.canActivate(context);
       expect(result).toBe(true);
     });
 
@@ -119,13 +129,19 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ organizationOnly: false }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
 
     it('should validate company access', async () => {
@@ -145,13 +161,19 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ organizationOnly: false }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
 
     it('should allow organization-only access when configured', async () => {
@@ -171,14 +193,18 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ organizationOnly: true }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should allow super admin cross-tenant access', async () => {
@@ -193,19 +219,23 @@ describe('TenantGuard', () => {
         organizationId: toOrganizationId('org-other'), // Different org
         companyId: toCompanyId('comp-other'),
         role: user.role,
-              });
+      });
 
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ allowCrossTenant: true }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should deny super admin without cross-tenant flag', async () => {
@@ -220,18 +250,24 @@ describe('TenantGuard', () => {
         organizationId: toOrganizationId('org-other'), // Different org
         companyId: toCompanyId('comp-other'),
         role: user.role,
-              });
+      });
 
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ allowCrossTenant: false }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
   });
 
@@ -255,10 +291,13 @@ describe('TenantGuard', () => {
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
       jest.spyOn(context, 'getType').mockReturnValue('graphql');
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should deny access for GraphQL without authentication', async () => {
@@ -267,7 +306,9 @@ describe('TenantGuard', () => {
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
       jest.spyOn(context, 'getType').mockReturnValue('graphql');
 
-      await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
+      void expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should validate tenant context in GraphQL', async () => {
@@ -283,7 +324,9 @@ describe('TenantGuard', () => {
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
       jest.spyOn(context, 'getType').mockReturnValue('graphql');
 
-      await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      void expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 
@@ -305,13 +348,19 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ minimumRole: UserRole.MANAGER }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
 
     it('should allow access for sufficient role', async () => {
@@ -331,14 +380,18 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ minimumRole: UserRole.MANAGER }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should check specific roles requirement', async () => {
@@ -358,13 +411,21 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
-        .mockReturnValueOnce({ roles: [UserRole.COMPANY_ADMIN, UserRole.MANAGER] }); // TENANT_SCOPE
+        .mockReturnValueOnce({
+          roles: [UserRole.COMPANY_ADMIN, UserRole.MANAGER],
+        }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
 
     it('should allow access for allowed role', async () => {
@@ -384,14 +445,20 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
-        .mockReturnValueOnce({ roles: [UserRole.COMPANY_ADMIN, UserRole.MANAGER] }); // TENANT_SCOPE
+        .mockReturnValueOnce({
+          roles: [UserRole.COMPANY_ADMIN, UserRole.MANAGER],
+        }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
   });
 
@@ -414,13 +481,19 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ permissions: ['write:products'] }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
 
     it('should allow access with required permissions', async () => {
@@ -441,14 +514,18 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
         .mockReturnValueOnce({ permissions: ['write:products'] }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true);
+        },
+      );
     });
 
     it('should check multiple permissions', async () => {
@@ -469,13 +546,21 @@ describe('TenantGuard', () => {
       const request = { user, tenantContext };
       const context = createMockExecutionContext(request);
 
-      jest.spyOn(reflector, 'getAllAndOverride')
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
         .mockReturnValueOnce(true) // REQUIRE_TENANT_ACCESS
-        .mockReturnValueOnce({ permissions: ['read:products', 'write:products'] }); // TENANT_SCOPE
+        .mockReturnValueOnce({
+          permissions: ['read:products', 'write:products'],
+        }); // TENANT_SCOPE
 
-      await tenantContextService.runWithTenantContext(tenantContext, async () => {
-        await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
-      });
+      await tenantContextService.runWithTenantContext(
+        tenantContext,
+        async () => {
+          void expect(guard.canActivate(context)).rejects.toThrow(
+            ForbiddenException,
+          );
+        },
+      );
     });
   });
 
@@ -500,7 +585,7 @@ describe('TenantGuard', () => {
       // No metadata set
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(undefined);
 
-      const result = await guard.canActivate(context);
+      const result = guard.canActivate(context);
       expect(result).toBe(true); // Should pass when no requirements are set
     });
 
@@ -517,16 +602,16 @@ describe('TenantGuard', () => {
         getHandler: jest.fn(),
         getArgs: jest.fn(),
         getArgByIndex: jest.fn(),
-      } as any;
+      } as never;
 
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-      await expect(guard.canActivate(context)).rejects.toThrow(Error);
+      void expect(guard.canActivate(context)).rejects.toThrow(Error);
     });
 
     it('should handle system context properly', async () => {
       const systemContext = TenantTestFactory.createSystemContext();
-      const request = { 
+      const request = {
         user: { id: 'system', role: 'system' },
         tenantContext: systemContext,
       };
@@ -534,10 +619,13 @@ describe('TenantGuard', () => {
 
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-      await tenantContextService.runWithSystemContext(systemContext, async () => {
-        const result = await guard.canActivate(context);
-        expect(result).toBe(true); // System context should have access
-      });
+      await tenantContextService.runWithSystemContext(
+        systemContext,
+        async () => {
+          const result = guard.canActivate(context);
+          expect(result).toBe(true); // System context should have access
+        },
+      );
     });
 
     it('should handle concurrent guard checks', async () => {
@@ -561,7 +649,7 @@ describe('TenantGuard', () => {
 
       const results = await Promise.all(
         contexts.map(({ user, tenantContext }) =>
-          tenantContextService.runWithTenantContext(tenantContext, async () => {
+          tenantContextService.runWithTenantContext(tenantContext, () => {
             const request = { user, tenantContext };
             const context = createMockExecutionContext(request);
             return guard.canActivate(context);
@@ -569,7 +657,7 @@ describe('TenantGuard', () => {
         ),
       );
 
-      expect(results.every(r => r === true)).toBe(true);
+      expect(results.every((r) => r === true)).toBe(true);
     });
   });
 });

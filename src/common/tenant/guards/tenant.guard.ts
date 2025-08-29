@@ -35,7 +35,10 @@ export class TenantGuard implements CanActivate {
     const user = request.user;
 
     // Super admins can access cross-tenant if explicitly allowed
-    if (allowCrossTenant && (user as any).role === UserRole.SUPER_ADMIN) {
+    if (
+      allowCrossTenant &&
+      (user as Record<string, unknown>).role === UserRole.SUPER_ADMIN
+    ) {
       // Don't enforce tenant context for super admins
       return true;
     }
@@ -56,7 +59,7 @@ export class TenantGuard implements CanActivate {
 
     if (!hasTenantContext) {
       // Check if context is attached to request (for compatibility)
-      const tenantContext = (request as any).tenantContext as any;
+      const tenantContext = (request as Record<string, unknown>).tenantContext;
 
       if (!tenantContext) {
         throw new TenantContextMissingException(['tenantContext']);
@@ -90,7 +93,7 @@ export class TenantGuard implements CanActivate {
     // Attach tenant context to GraphQL context if applicable
     if (context.getType() === ('graphql' as any)) {
       const ctx = GqlExecutionContext.create(context);
-      const gqlContext = ctx.getContext() as any;
+      const gqlContext = ctx.getContext();
       gqlContext.tenantContext = tenantContext;
     }
 
@@ -104,7 +107,8 @@ export class TenantGuard implements CanActivate {
       return context.switchToHttp().getRequest<IRequestWithTenant>();
     } else if (type === ('graphql' as any)) {
       const ctx = GqlExecutionContext.create(context);
-      return (ctx.getContext() as any).req as IRequestWithTenant;
+      const context = ctx.getContext();
+      return context.req;
     }
 
     throw new Error(`Unsupported execution context type: ${type}`);

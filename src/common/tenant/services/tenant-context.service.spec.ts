@@ -2,10 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TenantContextService } from './tenant-context.service';
 import { TenantTestFactory } from '../../../../test/factories/tenant-test.factory';
 import {
-  ITenantContext,
   ISystemContext,
-  OrganizationId,
-  CompanyId,
   toOrganizationId,
   toCompanyId,
 } from '../types/tenant-context.types';
@@ -63,7 +60,7 @@ describe('TenantContextService', () => {
         const invalidContext = {
           type: 'invalid',
           organizationId: 'org-1',
-        } as any;
+        } as never;
 
         await service.runWithTenantContext(
           TenantTestFactory.createTenantContext(),
@@ -100,7 +97,7 @@ describe('TenantContextService', () => {
         const invalidContext = {
           type: 'invalid',
           systemId: 'test',
-        } as any;
+        } as never;
 
         await service.runWithSystemContext(
           TenantTestFactory.createSystemContext(),

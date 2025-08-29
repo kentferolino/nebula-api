@@ -99,7 +99,7 @@ export class TenantContextMiddleware implements NestMiddleware {
         tenantContext,
         () => {
           // Attach to request for compatibility
-          (req as any).tenantContext = tenantContext;
+          (req as Record<string, unknown>).tenantContext = tenantContext;
           next();
           return Promise.resolve();
         },

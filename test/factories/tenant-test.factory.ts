@@ -1,12 +1,12 @@
-import { 
-  ITenantContext, 
+import {
+  ITenantContext,
   ISystemContext,
   OrganizationId,
   CompanyId,
   UserId,
   toOrganizationId,
   toCompanyId,
-  toUserId
+  toUserId,
 } from '../../src/common/tenant/types/tenant-context.types';
 import { Organization } from '../../src/modules/tenant/entities/organization.entity';
 import { Company } from '../../src/modules/tenant/entities/company.entity';
@@ -65,16 +65,21 @@ export class TenantTestFactory {
     org.settings = overrides?.settings || {};
     org.subscriptionTier = overrides?.subscriptionTier || 'professional';
     org.subscriptionStatus = overrides?.subscriptionStatus || 'active';
-    org.subscriptionExpiresAt = overrides?.subscriptionExpiresAt || new Date('2025-12-31');
+    org.subscriptionExpiresAt =
+      overrides?.subscriptionExpiresAt || new Date('2025-12-31');
     org.trialEndsAt = overrides?.trialEndsAt || null;
-    org.isActive = overrides?.isActive !== undefined ? overrides.isActive : true;
+    org.isActive =
+      overrides?.isActive !== undefined ? overrides.isActive : true;
     org.createdAt = overrides?.createdAt || new Date();
     org.updatedAt = overrides?.updatedAt || new Date();
     org.companies = overrides?.companies || [];
     return org;
   }
 
-  static createCompany(organizationId: OrganizationId, overrides?: Partial<Company>): Company {
+  static createCompany(
+    organizationId: OrganizationId,
+    overrides?: Partial<Company>,
+  ): Company {
     const company = new Company();
     company.id = toCompanyId(`comp-${this.idCounter++}`);
     company.organizationId = organizationId;
@@ -93,8 +98,12 @@ export class TenantTestFactory {
     company.logoUrl = overrides?.logoUrl || null;
     company.website = overrides?.website || `https://company${company.id}.com`;
     company.settings = overrides?.settings || {};
-    company.isHeadquarters = overrides?.isHeadquarters !== undefined ? overrides.isHeadquarters : false;
-    company.isActive = overrides?.isActive !== undefined ? overrides.isActive : true;
+    company.isHeadquarters =
+      overrides?.isHeadquarters !== undefined
+        ? overrides.isHeadquarters
+        : false;
+    company.isActive =
+      overrides?.isActive !== undefined ? overrides.isActive : true;
     company.createdAt = overrides?.createdAt || new Date();
     company.updatedAt = overrides?.updatedAt || new Date();
     return company;
@@ -114,17 +123,23 @@ export class TenantTestFactory {
     user.firstName = overrides?.firstName || `First${user.id}`;
     user.lastName = overrides?.lastName || `Last${user.id}`;
     user.role = role;
-    user.isActive = overrides?.isActive !== undefined ? overrides.isActive : true;
-    user.emailVerified = overrides?.emailVerified !== undefined ? overrides.emailVerified : true;
+    user.isActive =
+      overrides?.isActive !== undefined ? overrides.isActive : true;
+    user.emailVerified =
+      overrides?.emailVerified !== undefined ? overrides.emailVerified : true;
     user.lastLoginAt = overrides?.lastLoginAt || null;
     user.createdAt = overrides?.createdAt || new Date();
     user.updatedAt = overrides?.updatedAt || new Date();
     return user;
   }
 
-  static createTenantContext(overrides?: Partial<ITenantContext>): ITenantContext {
-    const organizationId = overrides?.organizationId || toOrganizationId(`org-${this.idCounter++}`);
-    const companyId = overrides?.companyId || toCompanyId(`comp-${this.idCounter++}`);
+  static createTenantContext(
+    overrides?: Partial<ITenantContext>,
+  ): ITenantContext {
+    const organizationId =
+      overrides?.organizationId || toOrganizationId(`org-${this.idCounter++}`);
+    const companyId =
+      overrides?.companyId || toCompanyId(`comp-${this.idCounter++}`);
     const userId = overrides?.userId || toUserId(`user-${this.idCounter++}`);
 
     return {
@@ -135,7 +150,9 @@ export class TenantTestFactory {
     };
   }
 
-  static createSystemContext(overrides?: Partial<ISystemContext>): ISystemContext {
+  static createSystemContext(
+    overrides?: Partial<ISystemContext>,
+  ): ISystemContext {
     return {
       type: 'system',
       organizationId: overrides?.organizationId,
@@ -151,28 +168,59 @@ export class TenantTestFactory {
     const org2 = this.createOrganization({ name: 'Beta Inc' });
 
     // Create 2 companies per organization
-    const org1Company1 = this.createCompany(org1.id, { name: 'Alpha HQ', isHeadquarters: true });
+    const org1Company1 = this.createCompany(org1.id, {
+      name: 'Alpha HQ',
+      isHeadquarters: true,
+    });
     const org1Company2 = this.createCompany(org1.id, { name: 'Alpha Branch' });
-    const org2Company1 = this.createCompany(org2.id, { name: 'Beta HQ', isHeadquarters: true });
+    const org2Company1 = this.createCompany(org2.id, {
+      name: 'Beta HQ',
+      isHeadquarters: true,
+    });
     const org2Company2 = this.createCompany(org2.id, { name: 'Beta Branch' });
 
     // Create users for each organization
-    const org1Admin = this.createUser(org1.id, org1Company1.id, UserRole.COMPANY_ADMIN, {
-      email: 'admin@alpha.com',
-    });
-    const org1Manager = this.createUser(org1.id, org1Company1.id, UserRole.MANAGER, {
-      email: 'manager@alpha.com',
-    });
-    const org1User = this.createUser(org1.id, org1Company2.id, UserRole.COMPANY_USER, {
-      email: 'user@alpha.com',
-    });
+    const org1Admin = this.createUser(
+      org1.id,
+      org1Company1.id,
+      UserRole.COMPANY_ADMIN,
+      {
+        email: 'admin@alpha.com',
+      },
+    );
+    const org1Manager = this.createUser(
+      org1.id,
+      org1Company1.id,
+      UserRole.MANAGER,
+      {
+        email: 'manager@alpha.com',
+      },
+    );
+    const org1User = this.createUser(
+      org1.id,
+      org1Company2.id,
+      UserRole.COMPANY_USER,
+      {
+        email: 'user@alpha.com',
+      },
+    );
 
-    const org2Admin = this.createUser(org2.id, org2Company1.id, UserRole.COMPANY_ADMIN, {
-      email: 'admin@beta.com',
-    });
-    const org2User = this.createUser(org2.id, org2Company2.id, UserRole.COMPANY_USER, {
-      email: 'user@beta.com',
-    });
+    const org2Admin = this.createUser(
+      org2.id,
+      org2Company1.id,
+      UserRole.COMPANY_ADMIN,
+      {
+        email: 'admin@beta.com',
+      },
+    );
+    const org2User = this.createUser(
+      org2.id,
+      org2Company2.id,
+      UserRole.COMPANY_USER,
+      {
+        email: 'user@beta.com',
+      },
+    );
 
     // Create contexts
     const contexts: ITenantContext[] = [

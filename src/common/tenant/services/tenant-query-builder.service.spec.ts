@@ -4,8 +4,16 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { TenantQueryBuilderService } from './tenant-query-builder.service';
 import { TenantContextService } from './tenant-context.service';
 import { TenantTestFactory } from '../../../../test/factories/tenant-test.factory';
-import { createMockRepository, createMockCacheManager } from '../../../../test/utils/tenant-test.utils';
-import { OrganizationId, CompanyId, toOrganizationId, toCompanyId } from '../types/tenant-context.types';
+import {
+  createMockRepository,
+  createMockCacheManager,
+} from '../../../../test/utils/tenant-test.utils';
+import {
+  OrganizationId,
+  CompanyId,
+  toOrganizationId,
+  toCompanyId,
+} from '../types/tenant-context.types';
 import { UserRole } from '../../decorators/roles.decorator';
 
 // Mock entity for testing
@@ -38,7 +46,8 @@ describe('TenantQueryBuilderService', () => {
     }).compile();
 
     service = module.get<TenantQueryBuilderService>(TenantQueryBuilderService);
-    tenantContextService = module.get<TenantContextService>(TenantContextService);
+    tenantContextService =
+      module.get<TenantContextService>(TenantContextService);
     TenantTestFactory.resetIdCounter();
   });
 
@@ -53,7 +62,9 @@ describe('TenantQueryBuilderService', () => {
 
     beforeEach(() => {
       repository = createMockRepository<TestEntity>();
-      queryBuilder = repository.createQueryBuilder() as jest.Mocked<SelectQueryBuilder<TestEntity>>;
+      queryBuilder = repository.createQueryBuilder() as jest.Mocked<
+        SelectQueryBuilder<TestEntity>
+      >;
     });
 
     it('should apply organization and company filters for regular users', async () => {
@@ -84,7 +95,9 @@ describe('TenantQueryBuilderService', () => {
       });
 
       await tenantContextService.runWithTenantContext(context, () => {
-        service.applyTenantFilter(queryBuilder, 'entity', { organizationOnly: true });
+        service.applyTenantFilter(queryBuilder, 'entity', {
+          organizationOnly: true,
+        });
 
         expect(queryBuilder.andWhere).toHaveBeenCalledWith(
           'entity.organizationId = :organizationId',
@@ -105,7 +118,9 @@ describe('TenantQueryBuilderService', () => {
       });
 
       await tenantContextService.runWithTenantContext(context, () => {
-        service.applyTenantFilter(queryBuilder, 'entity', { allowCrossTenant: true });
+        service.applyTenantFilter(queryBuilder, 'entity', {
+          allowCrossTenant: true,
+        });
 
         expect(queryBuilder.andWhere).not.toHaveBeenCalled();
       });
@@ -158,7 +173,9 @@ describe('TenantQueryBuilderService', () => {
       });
 
       await tenantContextService.runWithTenantContext(context, () => {
-        service.applyTenantFilter(queryBuilder, 'entity', { skipCompanyFilter: true });
+        service.applyTenantFilter(queryBuilder, 'entity', {
+          skipCompanyFilter: true,
+        });
 
         expect(queryBuilder.andWhere).toHaveBeenCalledWith(
           'entity.organizationId = :organizationId',
@@ -232,7 +249,9 @@ describe('TenantQueryBuilderService', () => {
         companyId: toCompanyId('comp-1'),
       });
 
-      const queryBuilder = repository.createQueryBuilder() as jest.Mocked<SelectQueryBuilder<TestEntity>>;
+      const queryBuilder = repository.createQueryBuilder() as jest.Mocked<
+        SelectQueryBuilder<TestEntity>
+      >;
 
       await tenantContextService.runWithTenantContext(context, () => {
         const scopedRepo = service.createTenantScopedRepository(repository);
@@ -401,7 +420,9 @@ describe('TenantQueryBuilderService', () => {
         await service.invalidateTenantCache('products');
 
         // Product cache should be cleared
-        expect(cacheManager.del).toHaveBeenCalledWith('tenant:org-1:comp-1:products:*');
+        expect(cacheManager.del).toHaveBeenCalledWith(
+          'tenant:org-1:comp-1:products:*',
+        );
       });
     });
 
@@ -427,7 +448,9 @@ describe('TenantQueryBuilderService', () => {
       await tenantContextService.runWithTenantContext(context, async () => {
         await service.invalidateTenantCache('settings', true);
 
-        expect(cacheManager.del).toHaveBeenCalledWith('tenant:org-1:settings:*');
+        expect(cacheManager.del).toHaveBeenCalledWith(
+          'tenant:org-1:settings:*',
+        );
       });
     });
   });
@@ -450,7 +473,9 @@ describe('TenantQueryBuilderService', () => {
         );
 
         expect(result).toEqual(cachedData);
-        expect(cacheManager.get).toHaveBeenCalledWith('tenant:org-1:comp-1:product:1');
+        expect(cacheManager.get).toHaveBeenCalledWith(
+          'tenant:org-1:comp-1:product:1',
+        );
       });
     });
 
@@ -509,7 +534,7 @@ describe('TenantQueryBuilderService', () => {
     it('should handle entities without tenant fields gracefully', async () => {
       const context = TenantTestFactory.createTenantContext();
       const repository = createMockRepository();
-      
+
       await tenantContextService.runWithTenantContext(context, () => {
         const scopedRepo = service.createTenantScopedRepository(repository, {
           skipTenantCheck: true,
@@ -544,10 +569,14 @@ describe('TenantQueryBuilderService', () => {
 
       expect(repository.find).toHaveBeenCalledTimes(2);
       expect(repository.find).toHaveBeenCalledWith({
-        where: expect.objectContaining({ organizationId: toOrganizationId('org-1') }),
+        where: expect.objectContaining({
+          organizationId: toOrganizationId('org-1'),
+        }),
       });
       expect(repository.find).toHaveBeenCalledWith({
-        where: expect.objectContaining({ organizationId: toOrganizationId('org-2') }),
+        where: expect.objectContaining({
+          organizationId: toOrganizationId('org-2'),
+        }),
       });
     });
 
@@ -558,7 +587,9 @@ describe('TenantQueryBuilderService', () => {
       });
 
       const repository = createMockRepository<TestEntity>();
-      const queryBuilder = repository.createQueryBuilder() as jest.Mocked<SelectQueryBuilder<TestEntity>>;
+      const queryBuilder = repository.createQueryBuilder() as jest.Mocked<
+        SelectQueryBuilder<TestEntity>
+      >;
 
       await tenantContextService.runWithTenantContext(context, () => {
         service.applyTenantFilter(queryBuilder, 'entity');
