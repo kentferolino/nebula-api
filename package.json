@@ -27,7 +27,9 @@
     "migration:create": "npm run typeorm -- migration:create",
     "migration:run": "npm run typeorm -- migration:run -d ./src/data-source.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d ./src/data-source.ts",
-    "migration:show": "npm run typeorm -- migration:show -d ./src/data-source.ts"
+    "migration:show": "npm run typeorm -- migration:show -d ./src/data-source.ts",
+    "seed": "ts-node src/database/seeds/seed.ts",
+    "seed:run": "ts-node src/database/seeds/seed.ts"
   },
   "dependencies": {
     "@apollo/server": "^4.12.2",

@@ -1,6 +1,6 @@
 import { Entity, Column, Index, ManyToOne, JoinColumn, Unique } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { User } from './user.entity';
+import { User } from '../../auth/entities/user.entity';
 import { Organization } from '../../tenant/entities/organization.entity';
 import { Company } from '../../tenant/entities/company.entity';
 import { Role } from '../../../common/decorators/roles.decorator';

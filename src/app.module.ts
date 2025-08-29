@@ -18,6 +18,7 @@ import {
 import { winstonConfig } from './config/winston.config';
 import * as redisStore from 'cache-manager-ioredis';
 import { HealthModule } from './modules/health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { HealthModule } from './modules/health/health.module';
 
     // Feature Modules
     HealthModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
