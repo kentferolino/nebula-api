@@ -359,8 +359,8 @@ describe('Product Entity', () => {
         price: 99.99,
       });
 
-      expect(product.organizationId).toBe('org-1' as OrganizationId);
-      expect(product.companyId).toBe('comp-1' as CompanyId);
+      expect(product.organizationId).toBe('org-1' as any);
+      expect(product.companyId).toBe('comp-1' as any);
     });
   });
 

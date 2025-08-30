@@ -6,7 +6,7 @@ import {
 
 @ValidatorConstraint({ name: 'InventoryItemValidator', async: false })
 export class InventoryItemValidator implements ValidatorConstraintInterface {
-  validate(value: any, args: ValidationArguments): boolean {
+  validate(_value: any, args: ValidationArguments): boolean {
     const obj = args.object as Record<string, any>;
     const hasProductId =
       obj['productId'] !== undefined && obj['productId'] !== null;

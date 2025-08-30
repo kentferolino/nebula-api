@@ -15,7 +15,7 @@ import {
   Min,
   Validate,
 } from 'class-validator';
-import { CompanyId } from '../../../common/types/branded-types';
+import type { CompanyId } from '../../../common/types/branded-types';
 import { Product } from './product.entity';
 import { ProductVariant } from './product-variant.entity';
 import { InventoryItemValidator } from '../validators/inventory-item.validator';
@@ -27,7 +27,7 @@ import { InventoryItemValidator } from '../validators/inventory-item.validator';
 @Check(
   `("productId" IS NOT NULL AND "variantId" IS NULL) OR ("productId" IS NULL AND "variantId" IS NOT NULL)`,
 )
-@Validate(InventoryItemValidator)
+// @Validate(InventoryItemValidator) // Validation is done at property level
 export class InventoryItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;

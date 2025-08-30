@@ -37,7 +37,7 @@ export class CategoryService {
     const existing = await this.categoryRepository.findOne({
       where: {
         slug: dto.slug,
-        companyId,
+        companyId: companyId as any,
       },
     });
 
@@ -50,7 +50,7 @@ export class CategoryService {
       const parent = await this.categoryRepository.findOne({
         where: {
           id: dto.parentId,
-          companyId,
+          companyId: companyId as any,
         },
       });
 
@@ -64,8 +64,8 @@ export class CategoryService {
 
     const category = this.categoryRepository.create({
       ...dto,
-      organizationId,
-      companyId,
+      organizationId: organizationId as any,
+      companyId: companyId as any,
     });
 
     return this.categoryRepository.save(category);
@@ -78,8 +78,8 @@ export class CategoryService {
     const category = await this.categoryRepository.findOne({
       where: {
         id,
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
     });
 
@@ -92,7 +92,7 @@ export class CategoryService {
       const existing = await this.categoryRepository.findOne({
         where: {
           slug: dto.slug,
-          companyId,
+          companyId: companyId as any,
         },
       });
 
@@ -108,7 +108,7 @@ export class CategoryService {
         const parent = await this.categoryRepository.findOne({
           where: {
             id: dto.parentId,
-            companyId,
+            companyId: companyId as any,
           },
         });
 
@@ -136,8 +136,8 @@ export class CategoryService {
 
     return this.categoryRepository.find({
       where: {
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
       relations: ['parent', 'children'],
       order: {
@@ -154,8 +154,8 @@ export class CategoryService {
     return this.categoryRepository.findOne({
       where: {
         id,
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
       relations: ['parent', 'children', 'products'],
     });
@@ -168,8 +168,8 @@ export class CategoryService {
     return this.categoryRepository.findOne({
       where: {
         slug,
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
       relations: ['parent', 'children', 'products'],
     });
@@ -182,8 +182,8 @@ export class CategoryService {
     const category = await this.categoryRepository.findOne({
       where: {
         id,
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
       relations: ['children', 'products'],
     });
@@ -203,7 +203,7 @@ export class CategoryService {
     const productCount = await this.productRepository.count({
       where: {
         categoryId: id,
-        companyId,
+        companyId: companyId as any,
       },
     });
 
@@ -222,8 +222,8 @@ export class CategoryService {
 
     const categories = await this.categoryRepository.find({
       where: {
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
       relations: ['children'],
       order: {
@@ -241,7 +241,7 @@ export class CategoryService {
     const category = await this.categoryRepository.findOne({
       where: {
         id: categoryId,
-        companyId,
+        companyId: companyId as any,
       },
       relations: ['children'],
     });
@@ -256,7 +256,7 @@ export class CategoryService {
     return this.productRepository.count({
       where: categoryIds.map((catId) => ({
         categoryId: catId,
-        companyId,
+        companyId: companyId as any,
       })),
     });
   }
@@ -278,7 +278,7 @@ export class CategoryService {
       const existing = await this.categoryRepository.findOne({
         where: {
           slug: finalSlug,
-          companyId,
+          companyId: companyId as any,
         },
       });
 
@@ -344,7 +344,7 @@ export class CategoryService {
     const children = await this.categoryRepository.find({
       where: {
         parentId: categoryId,
-        companyId,
+        companyId: companyId as any,
       },
       select: ['id'],
     });
@@ -364,7 +364,7 @@ export class CategoryService {
     const children = await this.categoryRepository.find({
       where: {
         parentId: categoryId,
-        companyId,
+        companyId: companyId as any,
       },
       select: ['id'],
     });
@@ -389,8 +389,8 @@ export class CategoryService {
     const category = await this.categoryRepository.findOne({
       where: {
         id: categoryId,
-        organizationId,
-        companyId,
+        organizationId: organizationId as any,
+        companyId: companyId as any,
       },
     });
 
@@ -402,7 +402,7 @@ export class CategoryService {
       await this.validateHierarchy(categoryId, newParentId);
     }
 
-    category.parentId = newParentId;
+    category.parentId = newParentId || undefined;
     if (newDisplayOrder !== undefined) {
       category.displayOrder = newDisplayOrder;
     }

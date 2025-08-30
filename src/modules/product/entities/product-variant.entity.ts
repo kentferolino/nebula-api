@@ -19,7 +19,7 @@ import {
   Min,
   IsPositive,
 } from 'class-validator';
-import { CompanyId } from '../../../common/types/branded-types';
+import type { CompanyId } from '../../../common/types/branded-types';
 import { Product } from './product.entity';
 import { InventoryItem } from './inventory-item.entity';
 

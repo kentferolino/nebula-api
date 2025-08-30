@@ -61,7 +61,7 @@ export class InventoryService {
       const inventory = await manager.findOne(InventoryItem, {
         where: {
           id: dto.inventoryItemId,
-          companyId,
+          companyId: companyId as any,
         },
         lock: { mode: 'pessimistic_write' },
         relations: ['product'],
@@ -119,7 +119,7 @@ export class InventoryService {
       const inventory = await manager.findOne(InventoryItem, {
         where: {
           id: inventoryItemId,
-          companyId,
+          companyId: companyId as any,
         },
         lock: { mode: 'pessimistic_write' },
       });
@@ -152,7 +152,7 @@ export class InventoryService {
       const inventory = await manager.findOne(InventoryItem, {
         where: {
           id: inventoryItemId,
-          companyId,
+          companyId: companyId as any,
         },
         lock: { mode: 'pessimistic_write' },
       });
@@ -178,7 +178,7 @@ export class InventoryService {
     const inventory = await this.inventoryRepository.findOne({
       where: {
         id: inventoryItemId,
-        companyId,
+        companyId: companyId as any,
       },
     });
 
@@ -211,7 +211,7 @@ export class InventoryService {
 
     const inventoryItems = await this.inventoryRepository.find({
       where: {
-        companyId,
+        companyId: companyId as any,
         reorderPoint: LessThanOrEqual(0), // This query needs adjustment
       },
     });
@@ -250,7 +250,7 @@ export class InventoryService {
     const inventory = await this.inventoryRepository.findOne({
       where: {
         id: inventoryItemId,
-        companyId,
+        companyId: companyId as any,
       },
     });
 
@@ -275,7 +275,9 @@ export class InventoryService {
 
     // Check if inventory already exists
     const existing = await this.inventoryRepository.findOne({
-      where: variantId ? { variantId, companyId } : { productId, companyId },
+      where: variantId 
+        ? { variantId, companyId: companyId as any } as any
+        : { productId, companyId: companyId as any } as any,
     });
 
     if (existing) {
@@ -285,7 +287,7 @@ export class InventoryService {
     const inventory = this.inventoryRepository.create({
       productId: variantId ? undefined : productId,
       variantId,
-      companyId,
+      companyId: companyId as any,
       quantityAvailable: initialStock,
       quantityReserved: 0,
       quantityIncoming: 0,
@@ -313,7 +315,7 @@ export class InventoryService {
     const inventory = await this.inventoryRepository.findOne({
       where: {
         id: inventoryItemId,
-        companyId,
+        companyId: companyId as any,
       },
     });
 
@@ -332,7 +334,7 @@ export class InventoryService {
     return this.inventoryRepository.findOne({
       where: {
         productId,
-        companyId,
+        companyId: companyId as any,
       },
     });
   }
@@ -345,7 +347,7 @@ export class InventoryService {
     return this.inventoryRepository.findOne({
       where: {
         variantId,
-        companyId,
+        companyId: companyId as any,
       },
     });
   }
@@ -359,7 +361,7 @@ export class InventoryService {
     const inventory = await this.inventoryRepository.findOne({
       where: {
         id: inventoryItemId,
-        companyId,
+        companyId: companyId as any,
       },
     });
 

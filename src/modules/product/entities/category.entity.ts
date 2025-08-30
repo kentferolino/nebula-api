@@ -18,7 +18,7 @@ import {
   Min,
   Matches,
 } from 'class-validator';
-import { OrganizationId, CompanyId } from '../../../common/types/branded-types';
+import type { OrganizationId, CompanyId } from '../../../common/types/branded-types';
 import { Product } from './product.entity';
 
 @Entity('categories')

@@ -6,14 +6,12 @@ import {
   toCompanyId,
   toUserId,
 } from '../../../../common/types/branded-types';
-import { ITenantContext } from '../../../../common/tenant/interfaces/tenant-context.interface';
+import type { ITenantContext } from '../../../../common/tenant/types/tenant-context.types';
 import { UserRole } from '../../../../common/decorators/roles.decorator';
 
-export enum ProductStatus {
-  ACTIVE = 'active',
-  DRAFT = 'draft',
-  ARCHIVED = 'archived',
-}
+// Use the same ProductStatus from the entity
+import { ProductStatus } from '../../entities/product.entity';
+export { ProductStatus };
 
 export interface Product {
   id: string;
@@ -193,7 +191,7 @@ export class ProductTestFactory {
   }
 
   static createMockProductRepository<T = Product>(): jest.Mocked<
-    Repository<T>
+    Repository<any>
   > {
     const mockQueryBuilder = {
       where: jest.fn().mockReturnThis(),
@@ -242,22 +240,18 @@ export class ProductTestFactory {
       clear: jest.fn().mockResolvedValue(undefined),
       increment: jest.fn().mockResolvedValue({ affected: 1 }),
       decrement: jest.fn().mockResolvedValue({ affected: 1 }),
-    } as jest.Mocked<Repository<T>>;
+    } as jest.Mocked<Repository<any>>;
   }
 
-  static createMockCategoryRepository(): jest.Mocked<Repository<Category>> {
+  static createMockCategoryRepository(): jest.Mocked<Repository<any>> {
     return this.createMockProductRepository<Category>();
   }
 
-  static createMockInventoryRepository(): jest.Mocked<
-    Repository<InventoryItem>
-  > {
+  static createMockInventoryRepository(): jest.Mocked<Repository<any>> {
     return this.createMockProductRepository<InventoryItem>();
   }
 
-  static createMockVariantRepository(): jest.Mocked<
-    Repository<ProductVariant>
-  > {
+  static createMockVariantRepository(): jest.Mocked<Repository<any>> {
     return this.createMockProductRepository<ProductVariant>();
   }
 
