@@ -8,7 +8,7 @@ import {
   createMockExecutionContext,
   createMockGqlExecutionContext,
 } from '../../../../test/utils/tenant-test.utils';
-import { toOrganizationId, toCompanyId } from '../types/tenant-context.types';
+import { toOrganizationId, toCompanyId, toUserId } from '../types/tenant-context.types';
 import { UserRole } from '../../decorators/roles.decorator';
 
 describe('TenantGuard', () => {

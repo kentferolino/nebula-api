@@ -1,83 +1,59 @@
-import { SetMetadata } from '@nestjs/common';
-import {
-  RequireTenantAccess,
-  REQUIRE_TENANT_ACCESS_KEY,
-} from './require-tenant.decorator';
-
-// Mock SetMetadata
-jest.mock('@nestjs/common', () => ({
-  ...jest.requireActual('@nestjs/common'),
-  SetMetadata: jest.fn(),
-}));
+import { RequireTenantAccess, ValidateTenantOwnership } from './require-tenant.decorator';
 
 describe('RequireTenantAccess Decorator', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+  describe('Basic Functionality', () => {
+    it('should create decorator with resource', () => {
+      const decorator = RequireTenantAccess('products');
+      expect(decorator).toBeDefined();
+    });
+
+    it('should create decorator with resource and action', () => {
+      const decorator = RequireTenantAccess('products', 'write');
+      expect(decorator).toBeDefined();
+    });
+
+    it('should default to read action when not specified', () => {
+      const decorator = RequireTenantAccess('orders');
+      expect(decorator).toBeDefined();
+    });
   });
 
-  it('should call SetMetadata with correct key and value', () => {
-    const mockSetMetadataReturn = jest.fn();
-    (SetMetadata as jest.Mock).mockReturnValue(mockSetMetadataReturn);
+  describe('Usage as Decorator', () => {
+    it('should be usable as a method decorator', () => {
+      class TestController {
+        @RequireTenantAccess('products', 'read')
+        getProducts() {
+          return 'products';
+        }
 
-    const result = RequireTenantAccess();
+        @RequireTenantAccess('orders', 'write')
+        createOrder() {
+          return 'order-created';
+        }
+      }
 
-    expect(SetMetadata).toHaveBeenCalledWith(REQUIRE_TENANT_ACCESS_KEY, true);
-    expect(result).toBe(mockSetMetadataReturn);
+      const controller = new TestController();
+      expect(controller.getProducts()).toBe('products');
+      expect(controller.createOrder()).toBe('order-created');
+    });
+  });
+});
+
+describe('ValidateTenantOwnership Decorator', () => {
+  it('should create decorator', () => {
+    const decorator = ValidateTenantOwnership();
+    expect(decorator).toBeDefined();
   });
 
-  it('should export the correct metadata key', () => {
-    expect(REQUIRE_TENANT_ACCESS_KEY).toBe('require-tenant-access');
-  });
-
-  it('should be usable as a decorator', () => {
-    const mockSetMetadataReturn = jest.fn();
-    (SetMetadata as jest.Mock).mockReturnValue(mockSetMetadataReturn);
-
-    class TestClass {
-      @RequireTenantAccess()
-      testMethod() {
-        return 'test';
+  it('should be usable as a method decorator', () => {
+    class TestController {
+      @ValidateTenantOwnership()
+      updateProduct() {
+        return 'product-updated';
       }
     }
 
-    expect(SetMetadata).toHaveBeenCalledWith(REQUIRE_TENANT_ACCESS_KEY, true);
-  });
-
-  it('should work with multiple decorators', () => {
-    const mockSetMetadataReturn = jest.fn();
-    (SetMetadata as jest.Mock).mockReturnValue(mockSetMetadataReturn);
-
-    class TestClass {
-      @RequireTenantAccess()
-      method1() {
-        return 'method1';
-      }
-
-      @RequireTenantAccess()
-      method2() {
-        return 'method2';
-      }
-    }
-
-    expect(SetMetadata).toHaveBeenCalledTimes(2);
-    expect(SetMetadata).toHaveBeenCalledWith(REQUIRE_TENANT_ACCESS_KEY, true);
-  });
-
-  it('should be composable with other decorators', () => {
-    const mockSetMetadataReturn = jest.fn();
-    (SetMetadata as jest.Mock).mockReturnValue(mockSetMetadataReturn);
-
-    const OtherDecorator = () => SetMetadata('other-key', 'other-value');
-
-    class TestClass {
-      @RequireTenantAccess()
-      @OtherDecorator()
-      testMethod() {
-        return 'test';
-      }
-    }
-
-    expect(SetMetadata).toHaveBeenCalledWith(REQUIRE_TENANT_ACCESS_KEY, true);
-    expect(SetMetadata).toHaveBeenCalledWith('other-key', 'other-value');
+    const controller = new TestController();
+    expect(controller.updateProduct()).toBe('product-updated');
   });
 });

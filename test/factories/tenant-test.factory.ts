@@ -3,7 +3,6 @@ import {
   ISystemContext,
   OrganizationId,
   CompanyId,
-  UserId,
   toOrganizationId,
   toCompanyId,
   toUserId,
@@ -48,28 +47,16 @@ export class TenantTestFactory {
 
   static createOrganization(overrides?: Partial<Organization>): Organization {
     const org = new Organization();
-    org.id = toOrganizationId(`org-${this.idCounter++}`);
+    org.id = `org-${this.idCounter++}` as any;
     org.name = overrides?.name || `Test Organization ${org.id}`;
     org.slug = overrides?.slug || `test-org-${org.id}`;
     org.email = overrides?.email || `admin@${org.slug}.com`;
-    org.phone = overrides?.phone || '+1234567890';
-    org.address = overrides?.address || '123 Test St';
-    org.city = overrides?.city || 'Test City';
-    org.state = overrides?.state || 'TS';
-    org.country = overrides?.country || 'US';
-    org.postalCode = overrides?.postalCode || '12345';
-    org.timezone = overrides?.timezone || 'America/New_York';
-    org.currency = overrides?.currency || 'USD';
-    org.logoUrl = overrides?.logoUrl || null;
-    org.website = overrides?.website || `https://${org.slug}.com`;
     org.settings = overrides?.settings || {};
-    org.subscriptionTier = overrides?.subscriptionTier || 'professional';
-    org.subscriptionStatus = overrides?.subscriptionStatus || 'active';
-    org.subscriptionExpiresAt =
-      overrides?.subscriptionExpiresAt || new Date('2025-12-31');
+    org.subscriptionPlan = overrides?.subscriptionPlan || 'free' as any;
+    org.subscriptionStatus = overrides?.subscriptionStatus || 'active' as any;
+    org.stripeCustomerId = overrides?.stripeCustomerId || null;
+    org.stripeSubscriptionId = overrides?.stripeSubscriptionId || null;
     org.trialEndsAt = overrides?.trialEndsAt || null;
-    org.isActive =
-      overrides?.isActive !== undefined ? overrides.isActive : true;
     org.createdAt = overrides?.createdAt || new Date();
     org.updatedAt = overrides?.updatedAt || new Date();
     org.companies = overrides?.companies || [];
@@ -81,27 +68,15 @@ export class TenantTestFactory {
     overrides?: Partial<Company>,
   ): Company {
     const company = new Company();
-    company.id = toCompanyId(`comp-${this.idCounter++}`);
-    company.organizationId = organizationId;
+    company.id = `comp-${this.idCounter++}` as any;
+    company.organizationId = organizationId as any;
     company.name = overrides?.name || `Test Company ${company.id}`;
     company.code = overrides?.code || `TC${company.id}`;
-    company.taxId = overrides?.taxId || `TAX${company.id}`;
-    company.email = overrides?.email || `contact@company${company.id}.com`;
-    company.phone = overrides?.phone || '+1234567890';
-    company.address = overrides?.address || '456 Company Ave';
-    company.city = overrides?.city || 'Company City';
-    company.state = overrides?.state || 'CS';
-    company.country = overrides?.country || 'US';
-    company.postalCode = overrides?.postalCode || '54321';
     company.timezone = overrides?.timezone || 'America/New_York';
     company.currency = overrides?.currency || 'USD';
     company.logoUrl = overrides?.logoUrl || null;
     company.website = overrides?.website || `https://company${company.id}.com`;
     company.settings = overrides?.settings || {};
-    company.isHeadquarters =
-      overrides?.isHeadquarters !== undefined
-        ? overrides.isHeadquarters
-        : false;
     company.isActive =
       overrides?.isActive !== undefined ? overrides.isActive : true;
     company.createdAt = overrides?.createdAt || new Date();
@@ -117,8 +92,9 @@ export class TenantTestFactory {
   ): User {
     const user = new User();
     user.id = `user-${this.idCounter++}`;
-    user.organizationId = organizationId;
-    user.companyId = companyId;
+    user.organizationId = organizationId as any;
+    user.companyId = companyId as any;
+    user.password = overrides?.password || 'hashedPassword123';
     user.email = overrides?.email || `user${user.id}@test.com`;
     user.firstName = overrides?.firstName || `First${user.id}`;
     user.lastName = overrides?.lastName || `Last${user.id}`;
