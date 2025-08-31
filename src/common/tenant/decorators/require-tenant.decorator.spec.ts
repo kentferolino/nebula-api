@@ -1,4 +1,7 @@
-import { RequireTenantAccess, ValidateTenantOwnership } from './require-tenant.decorator';
+import {
+  RequireTenantAccess,
+  ValidateTenantOwnership,
+} from './require-tenant.decorator';
 
 describe('RequireTenantAccess Decorator', () => {
   describe('Basic Functionality', () => {

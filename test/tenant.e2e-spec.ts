@@ -145,8 +145,8 @@ describe('Tenant Management (e2e)', () => {
     const hashedPassword = await bcrypt.hash('TestPassword123!', 10);
 
     // Create super admin
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
-    const [superAdmin] = await dataSource.query(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_superAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
       VALUES ($1, $2, 'Super', 'Admin', 'super_admin', true, true)
@@ -156,8 +156,8 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create organization admin
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
-    const [orgAdmin] = await dataSource.query(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_orgAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
       VALUES ($1, $2, 'Org', 'Admin', 'organization_admin', true, true)
@@ -167,8 +167,8 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create regular user
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
-    const [regularUser] = await dataSource.query(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_regularUser] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
       VALUES ($1, $2, 'Regular', 'User', 'company_user', true, true)
@@ -198,7 +198,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
     superAdminToken = superAdminRes.body.data?.login?.accessToken;
 
     // Get admin token
@@ -213,7 +213,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
     adminToken = adminRes.body.data?.login?.accessToken;
 
     // Get user token
@@ -228,7 +228,7 @@ describe('Tenant Management (e2e)', () => {
           },
         },
       });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+
     userToken = userRes.body.data?.login?.accessToken;
   });
 

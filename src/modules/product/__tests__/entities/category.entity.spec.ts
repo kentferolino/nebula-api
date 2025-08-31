@@ -137,7 +137,7 @@ describe('Category Entity', () => {
 
       const errors = await validate(category);
       expect(errors).toHaveLength(0);
-      expect(category.parentId).toBeNull();
+      expect((category as any).parentId).toBeNull();
     });
 
     it('should allow valid parentId for child categories', async () => {

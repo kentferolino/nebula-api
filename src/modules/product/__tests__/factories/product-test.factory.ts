@@ -1,4 +1,3 @@
-import { Repository } from 'typeorm';
 import {
   OrganizationId,
   CompanyId,
@@ -190,9 +189,7 @@ export class ProductTestFactory {
     };
   }
 
-  static createMockProductRepository<T = Product>(): jest.Mocked<
-    Repository<any>
-  > {
+  static createMockProductRepository(): any {
     const mockQueryBuilder = {
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
@@ -228,11 +225,11 @@ export class ProductTestFactory {
       delete: jest.fn().mockResolvedValue({ affected: 1 }),
       update: jest.fn().mockResolvedValue({ affected: 1 }),
       count: jest.fn().mockResolvedValue(0),
-      create: jest.fn((entity: any) => entity as T),
+      create: jest.fn((entity: any) => entity),
       createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
       merge: jest
         .fn()
-        .mockImplementation((target: T, ...sources: Partial<T>[]) =>
+        .mockImplementation((target: any, ...sources: any[]) =>
           Object.assign(target, ...sources),
         ),
       preload: jest.fn().mockResolvedValue(null),
@@ -240,19 +237,19 @@ export class ProductTestFactory {
       clear: jest.fn().mockResolvedValue(undefined),
       increment: jest.fn().mockResolvedValue({ affected: 1 }),
       decrement: jest.fn().mockResolvedValue({ affected: 1 }),
-    } as jest.Mocked<Repository<any>>;
+    } as any;
   }
 
-  static createMockCategoryRepository(): jest.Mocked<Repository<any>> {
-    return this.createMockProductRepository<Category>();
+  static createMockCategoryRepository(): any {
+    return this.createMockProductRepository();
   }
 
-  static createMockInventoryRepository(): jest.Mocked<Repository<any>> {
-    return this.createMockProductRepository<InventoryItem>();
+  static createMockInventoryRepository(): any {
+    return this.createMockProductRepository();
   }
 
-  static createMockVariantRepository(): jest.Mocked<Repository<any>> {
-    return this.createMockProductRepository<ProductVariant>();
+  static createMockVariantRepository(): any {
+    return this.createMockProductRepository();
   }
 
   static createProductWithVariants(variantCount = 3): {

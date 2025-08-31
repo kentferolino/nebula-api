@@ -8,17 +8,10 @@ import {
   JoinColumn,
   Check,
 } from 'typeorm';
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  Min,
-  Validate,
-} from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, Min } from 'class-validator';
 import type { CompanyId } from '../../../common/types/branded-types';
 import { Product } from './product.entity';
 import { ProductVariant } from './product-variant.entity';
-import { InventoryItemValidator } from '../validators/inventory-item.validator';
 
 @Entity('inventory_items')
 @Index(['companyId'])

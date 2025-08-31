@@ -5,7 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Category } from '../entities/category.entity';
 import { Product } from '../entities/product.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
@@ -26,7 +26,6 @@ export class CategoryService {
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
     private readonly tenantContext: TenantContextService,
-    private readonly dataSource: DataSource,
   ) {}
 
   async create(dto: CreateCategoryDto): Promise<Category> {
@@ -58,8 +57,8 @@ export class CategoryService {
         throw new NotFoundException('Parent category not found');
       }
 
-      // Check for circular reference
-      await this.validateHierarchy(dto.parentId, null);
+      // Check for circular reference (new category doesn't have an ID yet)
+      // So we just need to validate the parent exists (already done above)
     }
 
     const category = this.categoryRepository.create({

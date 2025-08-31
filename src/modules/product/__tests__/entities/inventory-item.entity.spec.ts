@@ -219,7 +219,7 @@ describe('InventoryItem Entity', () => {
 
       const errors = await validate(inventory);
       expect(errors).toHaveLength(0);
-      expect(inventory.reorderPoint).toBeNull();
+      expect((inventory as any).reorderPoint).toBeNull();
     });
 
     it('should reject negative reorderPoint', async () => {

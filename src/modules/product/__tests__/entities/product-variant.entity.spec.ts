@@ -128,7 +128,7 @@ describe('ProductVariant Entity', () => {
 
       const errors = await validate(variant);
       expect(errors).toHaveLength(0);
-      expect(variant.price).toBeNull();
+      expect((variant as any).price).toBeNull();
     });
 
     it('should reject negative price', async () => {
@@ -196,7 +196,7 @@ describe('ProductVariant Entity', () => {
 
       const errors = await validate(variant);
       expect(errors).toHaveLength(0);
-      expect(variant.weight).toBeNull();
+      expect((variant as any).weight).toBeNull();
     });
 
     it('should reject negative weight', async () => {

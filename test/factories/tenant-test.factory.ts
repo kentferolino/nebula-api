@@ -52,11 +52,11 @@ export class TenantTestFactory {
     org.slug = overrides?.slug || `test-org-${org.id}`;
     org.email = overrides?.email || `admin@${org.slug}.com`;
     org.settings = overrides?.settings || {};
-    org.subscriptionPlan = overrides?.subscriptionPlan || 'free' as any;
-    org.subscriptionStatus = overrides?.subscriptionStatus || 'active' as any;
-    org.stripeCustomerId = overrides?.stripeCustomerId || null;
-    org.stripeSubscriptionId = overrides?.stripeSubscriptionId || null;
-    org.trialEndsAt = overrides?.trialEndsAt || null;
+    org.subscriptionPlan = overrides?.subscriptionPlan || ('free' as any);
+    org.subscriptionStatus = overrides?.subscriptionStatus || ('active' as any);
+    org.stripeCustomerId = overrides?.stripeCustomerId || undefined;
+    org.stripeSubscriptionId = overrides?.stripeSubscriptionId || undefined;
+    org.trialEndsAt = overrides?.trialEndsAt || undefined;
     org.createdAt = overrides?.createdAt || new Date();
     org.updatedAt = overrides?.updatedAt || new Date();
     org.companies = overrides?.companies || [];
@@ -74,7 +74,7 @@ export class TenantTestFactory {
     company.code = overrides?.code || `TC${company.id}`;
     company.timezone = overrides?.timezone || 'America/New_York';
     company.currency = overrides?.currency || 'USD';
-    company.logoUrl = overrides?.logoUrl || null;
+    company.logoUrl = overrides?.logoUrl || undefined;
     company.website = overrides?.website || `https://company${company.id}.com`;
     company.settings = overrides?.settings || {};
     company.isActive =
@@ -98,12 +98,12 @@ export class TenantTestFactory {
     user.email = overrides?.email || `user${user.id}@test.com`;
     user.firstName = overrides?.firstName || `First${user.id}`;
     user.lastName = overrides?.lastName || `Last${user.id}`;
-    user.role = role;
+    user.role = role as any;
     user.isActive =
       overrides?.isActive !== undefined ? overrides.isActive : true;
     user.emailVerified =
       overrides?.emailVerified !== undefined ? overrides.emailVerified : true;
-    user.lastLoginAt = overrides?.lastLoginAt || null;
+    user.lastLoginAt = overrides?.lastLoginAt || new Date();
     user.createdAt = overrides?.createdAt || new Date();
     user.updatedAt = overrides?.updatedAt || new Date();
     return user;
@@ -144,37 +144,39 @@ export class TenantTestFactory {
     const org2 = this.createOrganization({ name: 'Beta Inc' });
 
     // Create 2 companies per organization
-    const org1Company1 = this.createCompany(org1.id, {
+    const org1Company1 = this.createCompany(org1.id as any, {
       name: 'Alpha HQ',
-      isHeadquarters: true,
     });
-    const org1Company2 = this.createCompany(org1.id, { name: 'Alpha Branch' });
-    const org2Company1 = this.createCompany(org2.id, {
+    const org1Company2 = this.createCompany(org1.id as any, {
+      name: 'Alpha Branch',
+    });
+    const org2Company1 = this.createCompany(org2.id as any, {
       name: 'Beta HQ',
-      isHeadquarters: true,
     });
-    const org2Company2 = this.createCompany(org2.id, { name: 'Beta Branch' });
+    const org2Company2 = this.createCompany(org2.id as any, {
+      name: 'Beta Branch',
+    });
 
     // Create users for each organization
     const org1Admin = this.createUser(
-      org1.id,
-      org1Company1.id,
+      org1.id as any,
+      org1Company1.id as any,
       UserRole.COMPANY_ADMIN,
       {
         email: 'admin@alpha.com',
       },
     );
     const org1Manager = this.createUser(
-      org1.id,
-      org1Company1.id,
-      UserRole.MANAGER,
+      org1.id as any,
+      org1Company1.id as any,
+      UserRole.COMPANY_ADMIN,
       {
         email: 'manager@alpha.com',
       },
     );
     const org1User = this.createUser(
-      org1.id,
-      org1Company2.id,
+      org1.id as any,
+      org1Company2.id as any,
       UserRole.COMPANY_USER,
       {
         email: 'user@alpha.com',
@@ -182,16 +184,16 @@ export class TenantTestFactory {
     );
 
     const org2Admin = this.createUser(
-      org2.id,
-      org2Company1.id,
+      org2.id as any,
+      org2Company1.id as any,
       UserRole.COMPANY_ADMIN,
       {
         email: 'admin@beta.com',
       },
     );
     const org2User = this.createUser(
-      org2.id,
-      org2Company2.id,
+      org2.id as any,
+      org2Company2.id as any,
       UserRole.COMPANY_USER,
       {
         email: 'user@beta.com',
@@ -201,14 +203,14 @@ export class TenantTestFactory {
     // Create contexts
     const contexts: ITenantContext[] = [
       this.createTenantContext({
-        organizationId: org1.id,
-        companyId: org1Company1.id,
+        organizationId: org1.id as any,
+        companyId: org1Company1.id as any,
         userId: toUserId(org1Admin.id),
         role: UserRole.COMPANY_ADMIN,
       }),
       this.createTenantContext({
-        organizationId: org2.id,
-        companyId: org2Company1.id,
+        organizationId: org2.id as any,
+        companyId: org2Company1.id as any,
         userId: toUserId(org2Admin.id),
         role: UserRole.COMPANY_ADMIN,
       }),
@@ -227,23 +229,39 @@ export class TenantTestFactory {
     const org2 = this.createOrganization({ name: 'Organization Two' });
 
     const org1Companies = [
-      this.createCompany(org1.id, { name: 'Org1 Main', isHeadquarters: true }),
-      this.createCompany(org1.id, { name: 'Org1 Branch' }),
+      this.createCompany(org1.id as any, { name: 'Org1 Main' }),
+      this.createCompany(org1.id as any, { name: 'Org1 Branch' }),
     ];
 
     const org2Companies = [
-      this.createCompany(org2.id, { name: 'Org2 Main', isHeadquarters: true }),
-      this.createCompany(org2.id, { name: 'Org2 Branch' }),
+      this.createCompany(org2.id as any, { name: 'Org2 Main' }),
+      this.createCompany(org2.id as any, { name: 'Org2 Branch' }),
     ];
 
     const org1Users = [
-      this.createUser(org1.id, org1Companies[0].id, UserRole.COMPANY_ADMIN),
-      this.createUser(org1.id, org1Companies[0].id, UserRole.COMPANY_USER),
+      this.createUser(
+        org1.id as any,
+        org1Companies[0].id as any,
+        UserRole.COMPANY_ADMIN,
+      ),
+      this.createUser(
+        org1.id as any,
+        org1Companies[0].id as any,
+        UserRole.COMPANY_USER,
+      ),
     ];
 
     const org2Users = [
-      this.createUser(org2.id, org2Companies[0].id, UserRole.COMPANY_ADMIN),
-      this.createUser(org2.id, org2Companies[0].id, UserRole.COMPANY_USER),
+      this.createUser(
+        org2.id as any,
+        org2Companies[0].id as any,
+        UserRole.COMPANY_ADMIN,
+      ),
+      this.createUser(
+        org2.id as any,
+        org2Companies[0].id as any,
+        UserRole.COMPANY_USER,
+      ),
     ];
 
     const superAdminUser = this.createUser(
@@ -259,8 +277,8 @@ export class TenantTestFactory {
         companies: org1Companies,
         users: org1Users,
         context: this.createTenantContext({
-          organizationId: org1.id,
-          companyId: org1Companies[0].id,
+          organizationId: org1.id as any,
+          companyId: org1Companies[0].id as any,
           userId: toUserId(org1Users[0].id),
           role: UserRole.COMPANY_ADMIN,
         }),
@@ -270,8 +288,8 @@ export class TenantTestFactory {
         companies: org2Companies,
         users: org2Users,
         context: this.createTenantContext({
-          organizationId: org2.id,
-          companyId: org2Companies[0].id,
+          organizationId: org2.id as any,
+          companyId: org2Companies[0].id as any,
           userId: toUserId(org2Users[0].id),
           role: UserRole.COMPANY_ADMIN,
         }),
@@ -290,8 +308,8 @@ export class TenantTestFactory {
       sub: context.userId,
       organizationId: context.organizationId,
       companyId: context.companyId,
-      role: context.userRole,
-      permissions: context.permissions || [],
+      role: context.role,
+      permissions: [],
       iat: Math.floor(Date.now() / 1000),
       exp: Math.floor(Date.now() / 1000) + 900, // 15 minutes
     };

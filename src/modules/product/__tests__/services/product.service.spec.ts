@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder, DataSource } from 'typeorm';
@@ -239,10 +239,10 @@ describe('ProductService', () => {
       };
 
       (productRepository.create as jest.Mock).mockReturnValue(
-        product as Product,
+        product as any as Product,
       );
       (productRepository.save as jest.Mock).mockResolvedValue(
-        product as Product,
+        product as any as Product,
       );
       (inventoryRepository.create as jest.Mock).mockReturnValue(
         inventory as InventoryItem,
@@ -502,10 +502,10 @@ describe('ProductService', () => {
       };
 
       (productRepository.create as jest.Mock).mockReturnValue(
-        product as Product,
+        product as any as Product,
       );
       (productRepository.save as jest.Mock).mockResolvedValue(
-        product as Product,
+        product as any as Product,
       );
 
       const inventory = {

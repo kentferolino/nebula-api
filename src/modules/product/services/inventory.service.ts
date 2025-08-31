@@ -7,7 +7,6 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, LessThanOrEqual } from 'typeorm';
 import { InventoryItem } from '../entities/inventory-item.entity';
-import { Product } from '../entities/product.entity';
 import {
   InventoryAdjustmentDto,
   BulkInventoryAdjustmentDto,
@@ -47,8 +46,6 @@ export class InventoryService {
   constructor(
     @InjectRepository(InventoryItem)
     private readonly inventoryRepository: Repository<InventoryItem>,
-    @InjectRepository(Product)
-    private readonly productRepository: Repository<Product>,
     private readonly tenantContext: TenantContextService,
     private readonly dataSource: DataSource,
   ) {}
@@ -275,9 +272,9 @@ export class InventoryService {
 
     // Check if inventory already exists
     const existing = await this.inventoryRepository.findOne({
-      where: variantId 
-        ? { variantId, companyId: companyId as any } as any
-        : { productId, companyId: companyId as any } as any,
+      where: variantId
+        ? ({ variantId, companyId: companyId as any } as any)
+        : ({ productId, companyId: companyId as any } as any),
     });
 
     if (existing) {

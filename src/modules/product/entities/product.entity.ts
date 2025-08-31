@@ -23,7 +23,10 @@ import {
   IsObject,
   IsPositive,
 } from 'class-validator';
-import type { OrganizationId, CompanyId } from '../../../common/types/branded-types';
+import type {
+  OrganizationId,
+  CompanyId,
+} from '../../../common/types/branded-types';
 import { Category } from './category.entity';
 import { ProductVariant } from './product-variant.entity';
 import { InventoryItem } from './inventory-item.entity';

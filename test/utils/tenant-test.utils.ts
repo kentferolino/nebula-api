@@ -1,8 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { ExecutionContext } from '@nestjs/common';
-import { GqlExecutionContext } from '@nestjs/graphql';
 import {
   ITenantContext,
   ISystemContext,
@@ -14,7 +12,7 @@ import { AsyncLocalStorage } from 'async_hooks';
 /**
  * Create a mock repository for testing
  */
-export function createMockRepository<T = any>(): jest.Mocked<Repository<T>> {
+export function createMockRepository(): any {
   return {
     find: jest.fn(),
     findOne: jest.fn(),
@@ -56,7 +54,7 @@ export function createMockRepository<T = any>(): jest.Mocked<Repository<T>> {
     manager: {
       transaction: jest.fn((fn) => fn({} as any)),
     } as any,
-  } as jest.Mocked<Repository<T>>;
+  };
 }
 
 /**
@@ -70,117 +68,69 @@ export function createMockExecutionContext(
     switchToHttp: jest.fn(() => ({
       getRequest: jest.fn(() => request),
       getResponse: jest.fn(() => response),
-      getNext: jest.fn(),
+      getNext: jest.fn(() => jest.fn()),
     })),
     switchToRpc: jest.fn(),
     switchToWs: jest.fn(),
-    getType: jest.fn(() => 'http'),
     getClass: jest.fn(),
     getHandler: jest.fn(),
     getArgs: jest.fn(),
     getArgByIndex: jest.fn(),
-  } as any;
+    getType: jest.fn(() => 'http'),
+  } as any as ExecutionContext;
 }
 
 /**
- * Create a mock GqlExecutionContext for GraphQL requests
+ * Create a mock GraphQL ExecutionContext
  */
 export function createMockGqlExecutionContext(
   user: any = null,
   tenantContext: ITenantContext | null = null,
 ): ExecutionContext {
-  const context = {
-    req: {
-      user,
-      tenantContext,
-      headers: {},
-    },
+  const request = {
     user,
     tenantContext,
   };
 
-  const gqlContext = GqlExecutionContext.create({
-    getType: () => 'graphql',
-    getClass: jest.fn(),
-    getHandler: jest.fn(),
-    getArgs: jest.fn(() => [{}, {}, context, {}]),
-    getArgByIndex: jest.fn((index) => {
-      const args = [{}, {}, context, {}];
-      return args[index];
-    }),
-    switchToHttp: jest.fn(),
-    switchToRpc: jest.fn(),
-    switchToWs: jest.fn(),
-  } as any);
-
-  return gqlContext;
-}
-
-/**
- * Create a mock AsyncLocalStorage for testing
- */
-export function createMockAsyncLocalStorage<T>(): jest.Mocked<
-  AsyncLocalStorage<T>
-> {
-  let store: T | undefined;
+  const gqlContext = {
+    req: request,
+    tenantContext,
+  };
 
   return {
-    getStore: jest.fn(() => store),
-    run: jest.fn((newStore, callback, ...args) => {
-      const previousStore = store;
-      store = newStore;
-      try {
-        return callback(...args);
-      } finally {
-        store = previousStore;
-      }
+    switchToHttp: jest.fn(() => ({
+      getRequest: jest.fn(() => request),
+      getResponse: jest.fn(),
+      getNext: jest.fn(),
+    })),
+    switchToRpc: jest.fn(),
+    switchToWs: jest.fn(),
+    getClass: jest.fn(),
+    getHandler: jest.fn(),
+    getArgs: jest.fn(() => [{}, {}, gqlContext, {}]),
+    getArgByIndex: jest.fn((index) => {
+      const args = [{}, {}, gqlContext, {}];
+      return args[index];
     }),
-    exit: jest.fn((callback, ...args) => {
-      const previousStore = store;
-      store = undefined;
-      try {
-        return callback(...args);
-      } finally {
-        store = previousStore;
-      }
-    }),
-    enterWith: jest.fn((newStore) => {
-      store = newStore;
-    }),
-    disable: jest.fn(),
-  } as any;
+    getType: jest.fn(() => 'graphql'),
+  } as any as ExecutionContext;
 }
 
 /**
- * Helper to run a function with a mocked tenant context
+ * Create a mock testing module with tenant entities
  */
-export async function runWithMockTenantContext<T>(
-  context: ITenantContext | ISystemContext,
-  fn: () => T | Promise<T>,
-): Promise<T> {
-  const asyncLocalStorage = createMockAsyncLocalStorage<
-    ITenantContext | ISystemContext
-  >();
-  return asyncLocalStorage.run(context, fn);
-}
-
-/**
- * Create test module with common providers
- */
-export async function createTenantTestModule(
+export async function createMockTenantModule(
   providers: any[] = [],
-  imports: any[] = [],
 ): Promise<TestingModule> {
   return Test.createTestingModule({
-    imports,
     providers: [
       {
         provide: getRepositoryToken(Organization),
-        useValue: createMockRepository<Organization>(),
+        useFactory: () => createMockRepository(),
       },
       {
         provide: getRepositoryToken(Company),
-        useValue: createMockRepository<Company>(),
+        useFactory: () => createMockRepository(),
       },
       ...providers,
     ],
@@ -188,117 +138,58 @@ export async function createTenantTestModule(
 }
 
 /**
- * Mock cache manager for testing
+ * Create an AsyncLocalStorage instance for testing
  */
-export function createMockCacheManager() {
-  const cache = new Map();
+export function createMockAsyncLocalStorage<T>(): AsyncLocalStorage<T> {
+  const storage = new AsyncLocalStorage<T>();
+  const mockRun = jest.spyOn(storage, 'run');
+  const mockGetStore = jest.spyOn(storage, 'getStore');
 
   return {
-    get: jest.fn((key: string) => Promise.resolve(cache.get(key))),
-    set: jest.fn((key: string, value: any, ttl?: number) => {
-      cache.set(key, value);
-      if (ttl) {
-        setTimeout(() => cache.delete(key), ttl * 1000);
-      }
-      return Promise.resolve();
-    }),
-    del: jest.fn((key: string) => {
-      cache.delete(key);
-      return Promise.resolve();
-    }),
-    reset: jest.fn(() => {
-      cache.clear();
-      return Promise.resolve();
-    }),
-    wrap: jest.fn(async (key: string, fn: () => Promise<any>, ttl?: number) => {
-      const cached = cache.get(key);
-      if (cached) return cached;
+    ...storage,
+    run: mockRun,
+    getStore: mockGetStore,
+    enterWith: jest.fn(),
+    disable: jest.fn(),
+    exit: jest.fn(),
+  } as any;
+}
 
-      const value = await fn();
-      cache.set(key, value);
-      if (ttl) {
-        setTimeout(() => cache.delete(key), ttl * 1000);
-      }
-      return value;
-    }),
+/**
+ * Create a mock JWT payload
+ */
+export function createMockJwtPayload(overrides: any = {}) {
+  return {
+    sub: 'user-123',
+    email: 'test@example.com',
+    organizationId: 'org-123',
+    companyId: 'comp-123',
+    role: 'COMPANY_USER',
+    permissions: [],
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 900,
+    ...overrides,
   };
 }
 
 /**
- * Assert that a query builder has tenant filters applied
+ * Create a mock request object with tenant context
  */
-export function assertTenantFilters(
-  queryBuilder: any,
-  organizationId: string,
-  companyId?: string,
-): void {
-  expect(queryBuilder.andWhere).toHaveBeenCalled();
-
-  const calls = queryBuilder.andWhere.mock.calls;
-  const hasOrgFilter = calls.some(
-    (call: any[]) =>
-      call[0].includes('organizationId') &&
-      call[1]?.organizationId === organizationId,
-  );
-
-  expect(hasOrgFilter).toBe(true);
-
-  if (companyId) {
-    const hasCompanyFilter = calls.some(
-      (call: any[]) =>
-        call[0].includes('companyId') && call[1]?.companyId === companyId,
-    );
-    expect(hasCompanyFilter).toBe(true);
-  }
-}
-
-/**
- * Create a JWT token for testing
- */
-export function createTestJwtToken(payload: any): string {
-  // Simple base64 encoding for testing - NOT for production use
-  const header = Buffer.from(
-    JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
-  ).toString('base64url');
-  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = 'test-signature';
-  return `${header}.${body}.${signature}`;
-}
-
-/**
- * Wait for async operations to complete
- */
-export function waitForAsync(ms: number = 0): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * Create mock logger for testing
- */
-export function createMockLogger() {
+export function createMockRequestWithTenant(
+  tenantContext?: ITenantContext | ISystemContext,
+  user?: any,
+) {
   return {
-    log: jest.fn(),
-    error: jest.fn(),
-    warn: jest.fn(),
-    debug: jest.fn(),
-    verbose: jest.fn(),
+    user: user || {
+      id: 'user-123',
+      email: 'test@example.com',
+      organizationId: 'org-123',
+      companyId: 'comp-123',
+      role: 'COMPANY_USER',
+    },
+    tenantContext,
+    headers: {},
+    url: '/api/test',
+    method: 'GET',
   };
-}
-
-/**
- * Assert error type and message
- */
-export function assertError(
-  error: unknown,
-  expectedType: new (...args: any[]) => Error,
-  expectedMessage?: string | RegExp,
-): void {
-  expect(error).toBeInstanceOf(expectedType);
-  if (expectedMessage) {
-    if (expectedMessage instanceof RegExp) {
-      expect((error as Error).message).toMatch(expectedMessage);
-    } else {
-      expect((error as Error).message).toBe(expectedMessage);
-    }
-  }
 }

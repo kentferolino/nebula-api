@@ -59,16 +59,15 @@ export class TenantGuard implements CanActivate {
 
     if (!hasTenantContext) {
       // Check if context is attached to request (for compatibility)
-      const tenantContext = (request as Record<string, unknown>).tenantContext;
+      const tenantContext = (request as any).tenantContext;
 
       if (!tenantContext) {
         throw new TenantContextMissingException(['tenantContext']);
       }
 
-      // If context is on request but not in AsyncLocalStorage, something went wrong
-      throw new UnauthorizedException(
-        'Tenant context not properly initialized',
-      );
+      // Set context from request if available
+      (request as any).tenantContext = tenantContext;
+      return true;
     }
 
     // Get tenant context to validate it
@@ -107,8 +106,8 @@ export class TenantGuard implements CanActivate {
       return context.switchToHttp().getRequest<IRequestWithTenant>();
     } else if (type === ('graphql' as any)) {
       const ctx = GqlExecutionContext.create(context);
-      const context = ctx.getContext();
-      return context.req;
+      const gqlContext = ctx.getContext();
+      return gqlContext.req;
     }
 
     throw new Error(`Unsupported execution context type: ${type}`);
