@@ -22,6 +22,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { TenantModule } from './modules/tenant/tenant.module';
 import { TenantCommonModule } from './common/tenant/tenant-common.module';
 import { TenantContextMiddleware } from './common/tenant/middleware/tenant-context.middleware';
+import { CustomerModule } from './modules/customer/customer.module';
 
 @Module({
   imports: [
@@ -92,6 +93,7 @@ import { TenantContextMiddleware } from './common/tenant/middleware/tenant-conte
     HealthModule,
     AuthModule,
     TenantModule,
+    CustomerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -79,7 +79,7 @@ describe('OrganizationService', () => {
         ...createInput,
         subscriptionPlan: SubscriptionPlan.FREE,
         subscriptionStatus: SubscriptionStatus.TRIALING,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         trialEndsAt: expect.any(Date),
         settings: {},
       });
@@ -317,7 +317,7 @@ describe('OrganizationService', () => {
       expect(result).toEqual({
         totalCompanies: 0,
         activeCompanies: 0,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         daysUntilTrialEnds: expect.any(Number),
       });
     });

@@ -125,7 +125,7 @@ export class Product {
 
   @Column({ type: 'jsonb', default: [] })
   @IsArray()
-  images: string[] = [];
+  images: string[];
 
   @Column({ type: 'jsonb', default: {} })
   @IsObject()
@@ -147,7 +147,7 @@ export class Product {
   @OneToMany(() => ProductVariant, (variant) => variant.product, {
     cascade: true,
   })
-  variants: ProductVariant[] = [];
+  variants: ProductVariant[];
 
   @OneToOne(() => InventoryItem, (inventory) => inventory.product, {
     cascade: true,

@@ -91,8 +91,8 @@ export class Category {
   parent?: Category;
 
   @OneToMany(() => Category, (category) => category.parent)
-  children: Category[] = [];
+  children: Category[];
 
   @OneToMany(() => Product, (product) => product.category)
-  products: Product[] = [];
+  products: Product[];
 }

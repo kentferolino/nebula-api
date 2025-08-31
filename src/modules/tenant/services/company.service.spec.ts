@@ -393,7 +393,7 @@ describe('CompanyService', () => {
 
       expect(result).toEqual({
         isActive: mockCompany.isActive,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         daysSinceCreation: expect.any(Number),
         organization: {
           id: 'org-id',
