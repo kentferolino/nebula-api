@@ -3,6 +3,7 @@ import { InventoryService } from '../../product/services/inventory.service';
 import { Cart } from '../entities/cart.entity';
 import { CartInventoryValidation } from '../interfaces/cart-operation.interface';
 import { ProductId, CompanyId } from '../../../common/types/branded-types';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class CartInventoryService {
@@ -67,28 +68,81 @@ export class CartInventoryService {
   }
 
   /**
-   * Reserve inventory for checkout
+   * Reserve inventory for checkout using atomic operations
    */
   async reserveCartInventory(
     cart: Cart,
-    _reservationMinutes = 15,
+    reservationMinutes = 15,
   ): Promise<string> {
-    const reservationToken = this.generateReservationToken();
+    const mainReservationToken = this.generateReservationToken();
 
-    // Reserve each item's inventory
-    await Promise.all(
+    // Reserve each item's inventory atomically
+    const reservationResults = await Promise.all(
       cart.items.map(async (item) => {
-        // Find inventory item for product
-        const inventory = await this.inventoryService.getInventoryByProduct(
+        const result = await this.inventoryService.reserveInventoryAtomic(
           item.productId,
+          item.quantity,
+          undefined, // Let the service generate a token
+          reservationMinutes,
         );
-        if (inventory) {
-          await this.inventoryService.reserveStock(inventory.id, item.quantity);
-        }
+        return { itemId: item.id, ...result };
       }),
     );
 
-    return reservationToken;
+    // Check if all reservations succeeded
+    const allSuccessful = reservationResults.every((r) => r.success);
+    if (!allSuccessful) {
+      // Rollback successful reservations
+      await Promise.all(
+        reservationResults
+          .filter((r) => r.success)
+          .map((r) =>
+            this.inventoryService.releaseReservationByToken(r.reservationToken),
+          ),
+      );
+      throw new Error('Failed to reserve inventory for all items');
+    }
+
+    return mainReservationToken;
+  }
+
+  /**
+   * Reserve single product inventory atomically
+   */
+  async reserveProductInventory(
+    productId: ProductId,
+    quantity: number,
+    ttlMinutes = 15,
+  ): Promise<{
+    success: boolean;
+    reservationToken?: string;
+    message?: string;
+  }> {
+    try {
+      const result = await this.inventoryService.reserveInventoryAtomic(
+        productId,
+        quantity,
+        undefined,
+        ttlMinutes,
+      );
+
+      if (!result.success) {
+        return {
+          success: false,
+          message: 'Insufficient inventory available',
+        };
+      }
+
+      return {
+        success: true,
+        reservationToken: result.reservationToken,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Reservation failed',
+      };
+    }
   }
 
   /**
@@ -115,6 +169,13 @@ export class CartInventoryService {
    * Generate unique reservation token
    */
   private generateReservationToken(): string {
-    return `res_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+    return `res_${uuidv4()}`;
+  }
+
+  /**
+   * Release reservation by token
+   */
+  async releaseReservationByToken(reservationToken: string): Promise<boolean> {
+    return this.inventoryService.releaseReservationByToken(reservationToken);
   }
 }

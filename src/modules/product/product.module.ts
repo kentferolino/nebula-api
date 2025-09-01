@@ -9,6 +9,7 @@ import { ProductService } from './services/product.service';
 import { CategoryService } from './services/category.service';
 import { InventoryService } from './services/inventory.service';
 import { TenantModule } from '../tenant/tenant.module';
+import { CommonServicesModule } from '../../common/services/common-services.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { TenantModule } from '../tenant/tenant.module';
       ProductVariant,
       InventoryItem,
     ]),
+    CommonServicesModule,
     TenantModule,
     CacheModule.register({
       ttl: 300, // 5 minutes default

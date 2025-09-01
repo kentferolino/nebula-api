@@ -8,6 +8,12 @@ import type { ITenantContext } from '../../../common/tenant/interfaces/tenant-co
 import { CreateCartInput } from '../dto/create-cart.input';
 import { AddCartItemInput } from '../dto/add-cart-item.input';
 import { RemoveCartItemInput } from '../dto/remove-cart-item.input';
+import {
+  isAuthenticatedContext,
+  hasCartId,
+  hasProductVariantId,
+} from '../guards/type-guards';
+import { toUserId } from '../../../common/types/branded-types';
 
 @Resolver(() => Cart)
 @UseGuards(JwtAuthGuard)
@@ -18,16 +24,16 @@ export class CartResolver {
   async activeCart(
     @TenantContext() tenantContext: ITenantContext,
   ): Promise<Cart | null> {
-    const customerId = (tenantContext as any).userId;
-    if (!customerId) {
+    if (!isAuthenticatedContext(tenantContext)) {
       return null;
     }
+    const customerId = tenantContext.userId;
     if (!tenantContext.companyId) {
       throw new Error('Company context required');
     }
     // For active cart, we just find existing cart, not create
     const cart = await this.cartService.findActiveCartForUser(
-      customerId,
+      toUserId(customerId),
       tenantContext.companyId,
     );
     return cart;
@@ -53,8 +59,14 @@ export class CartResolver {
       throw new Error('Company context required');
     }
     // Create cart as part of first add to cart action
+    const customerId =
+      input.customerId ||
+      (isAuthenticatedContext(tenantContext) ? tenantContext.userId : null);
+    if (!customerId) {
+      throw new Error('Customer ID required');
+    }
     const cart = await this.cartService.findActiveCartForUser(
-      input.customerId || (tenantContext as any).userId,
+      toUserId(customerId),
       tenantContext.companyId,
     );
     return cart || new Cart(); // Return empty cart if none exists
@@ -68,24 +80,39 @@ export class CartResolver {
     if (!tenantContext.companyId) {
       throw new Error('Company context required');
     }
-    // If no cartId provided, get or create cart first
-    let cartId = (input as any).cartId;
-    if (!cartId) {
+
+    // Determine customer ID
+    const customerId =
+      input.customerId ||
+      (isAuthenticatedContext(tenantContext) ? tenantContext.userId : null);
+    if (!customerId) {
+      throw new Error('Customer ID required');
+    }
+
+    // Check if cartId is provided (using type guard)
+    let cartId: string;
+    if (hasCartId(input)) {
+      cartId = input.cartId;
+    } else {
+      // If no cartId provided, get or create cart first
       const cart = await this.cartService.getOrCreateCart({
-        customerId: input.customerId || (tenantContext as any).userId,
+        customerId: toUserId(customerId),
         companyId: tenantContext.companyId,
       });
       cartId = cart.id;
     }
+
     const result = await this.cartService.addToCart({
       ...input,
       cartId,
       context: {
-        customerId: input.customerId || (tenantContext as any).userId,
+        customerId: toUserId(customerId),
         companyId: tenantContext.companyId,
         productId: input.productId,
         quantity: input.quantity,
-        productVariantId: (input as any).productVariantId,
+        productVariantId: hasProductVariantId(input)
+          ? input.productVariantId
+          : undefined,
       },
     });
     if (!result.success || !result.data) {
@@ -133,16 +160,16 @@ export class CartResolver {
     @Args('sessionId') sessionId: string,
     @TenantContext() tenantContext: ITenantContext,
   ): Promise<Cart> {
-    const customerId = (tenantContext as any).userId;
-    if (!customerId) {
+    if (!isAuthenticatedContext(tenantContext)) {
       throw new Error('Must be authenticated to merge cart');
     }
+    const customerId = tenantContext.userId;
     if (!tenantContext.companyId) {
       throw new Error('Company context required');
     }
     const result = await this.cartService.mergeGuestCart(
       sessionId,
-      customerId,
+      toUserId(customerId),
       tenantContext.companyId,
     );
     return result.mergedCart;

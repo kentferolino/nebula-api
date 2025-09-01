@@ -14,6 +14,7 @@ import { CartSessionService } from './cart-session.service';
 import { CartInventoryService } from './cart-inventory.service';
 import { CartEventService } from './cart-event.service';
 import { TenantContextService } from '../../../common/tenant/services/tenant-context.service';
+import { RedisLockService } from '../../../common/services/redis-lock.service';
 import { ProductService } from '../../product/services/product.service';
 import { AddToCartInput } from '../dto/add-to-cart.input';
 import {
@@ -34,7 +35,6 @@ import {
 @Injectable()
 export class CartService {
   private readonly logger = new Logger(CartService.name);
-  private readonly operationLocks = new Map<string, Promise<any>>();
   private readonly CART_EXPIRY_DAYS = 7;
 
   constructor(
@@ -48,33 +48,21 @@ export class CartService {
     private readonly cartInventoryService: CartInventoryService,
     private readonly cartEventService: CartEventService,
     private readonly tenantContextService: TenantContextService,
+    private readonly redisLockService: RedisLockService,
     private readonly productService: ProductService,
   ) {}
 
   /**
-   * Prevent concurrent modifications to the same cart
+   * Prevent concurrent modifications to the same cart using Redis distributed locks
    */
   private async withCartLock<T>(
     cartId: string,
     operation: () => Promise<T>,
   ): Promise<T> {
     const lockKey = `cart:${cartId}`;
+    const ttl = 10000; // 10 seconds TTL for cart operations
 
-    // If operation is already in progress, wait for it
-    if (this.operationLocks.has(lockKey)) {
-      await this.operationLocks.get(lockKey);
-    }
-
-    // Create new operation lock
-    const operationPromise = operation();
-    this.operationLocks.set(lockKey, operationPromise);
-
-    try {
-      const result = await operationPromise;
-      return result;
-    } finally {
-      this.operationLocks.delete(lockKey);
-    }
+    return await this.redisLockService.withLock(lockKey, operation, ttl);
   }
 
   /**

@@ -14,6 +14,9 @@ import {
 } from '../dto/inventory-adjustment.dto';
 import { TenantContextService } from '../../../common/tenant/services/tenant-context.service';
 import { CompanyId } from '../../../common/types/branded-types';
+import { InjectRedis } from '@nestjs-modules/ioredis';
+import Redis from 'ioredis';
+import { v4 as uuidv4 } from 'uuid';
 
 export interface StockLevel {
   inventoryItemId: string;
@@ -48,6 +51,7 @@ export class InventoryService {
     private readonly inventoryRepository: Repository<InventoryItem>,
     private readonly tenantContext: TenantContextService,
     private readonly dataSource: DataSource,
+    @InjectRedis() private readonly redis: Redis,
   ) {}
 
   async adjustInventory(dto: InventoryAdjustmentDto): Promise<InventoryItem> {
@@ -167,6 +171,118 @@ export class InventoryService {
       inventory.quantityReserved -= quantity;
       return manager.save(InventoryItem, inventory);
     });
+  }
+
+  /**
+   * Atomically reserve inventory with Redis tracking for automatic expiry
+   */
+  async reserveInventoryAtomic(
+    productId: string,
+    quantity: number,
+    reservationToken?: string,
+    ttlMinutes = 15,
+  ): Promise<{ success: boolean; reservationToken: string }> {
+    const companyId = this.tenantContext.getCompanyId();
+    const token = reservationToken || uuidv4();
+
+    const result = await this.dataSource.transaction(async (manager) => {
+      // First, find the inventory item for the product
+      const inventory = await manager.findOne(InventoryItem, {
+        where: {
+          productId,
+          companyId: companyId as any,
+        },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!inventory) {
+        throw new NotFoundException('Inventory not found for product');
+      }
+
+      // Calculate actual available quantity
+      const actualAvailable =
+        inventory.quantityAvailable - inventory.quantityReserved;
+
+      if (actualAvailable < quantity) {
+        return { success: false, inventoryId: inventory.id };
+      }
+
+      // Reserve the inventory
+      inventory.quantityReserved += quantity;
+      await manager.save(InventoryItem, inventory);
+
+      return { success: true, inventoryId: inventory.id };
+    });
+
+    if (result.success) {
+      // Store reservation details in Redis with TTL
+      const reservationData = JSON.stringify({
+        productId,
+        inventoryItemId: result.inventoryId,
+        quantity,
+        companyId,
+        createdAt: new Date().toISOString(),
+      });
+
+      await this.redis.setex(
+        `reservation:${token}`,
+        ttlMinutes * 60,
+        reservationData,
+      );
+
+      // Also store a reverse lookup for cleanup
+      await this.redis.setex(
+        `reservation:product:${productId}:${token}`,
+        ttlMinutes * 60,
+        quantity.toString(),
+      );
+    }
+
+    return { success: result.success, reservationToken: token };
+  }
+
+  /**
+   * Release a reservation by token
+   */
+  async releaseReservationByToken(reservationToken: string): Promise<boolean> {
+    const reservationData = await this.redis.get(
+      `reservation:${reservationToken}`,
+    );
+
+    if (!reservationData) {
+      return false; // Reservation expired or doesn't exist
+    }
+
+    const reservation = JSON.parse(reservationData);
+    const { inventoryItemId, quantity, productId } = reservation;
+
+    // Release the reservation
+    await this.releaseReservation(inventoryItemId, quantity);
+
+    // Clean up Redis
+    await this.redis.del(`reservation:${reservationToken}`);
+    await this.redis.del(
+      `reservation:product:${productId}:${reservationToken}`,
+    );
+
+    return true;
+  }
+
+  /**
+   * Check if a reservation exists and is valid
+   */
+  async checkReservation(
+    reservationToken: string,
+  ): Promise<{ valid: boolean; data?: any }> {
+    const reservationData = await this.redis.get(
+      `reservation:${reservationToken}`,
+    );
+
+    if (!reservationData) {
+      return { valid: false };
+    }
+
+    return { valid: true, data: JSON.parse(reservationData) };
   }
 
   async getStockLevel(inventoryItemId: string): Promise<StockLevel> {

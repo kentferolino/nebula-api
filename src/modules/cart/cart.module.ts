@@ -14,6 +14,7 @@ import { CartDataLoader } from './resolvers/cart-data.loader';
 import { ProductModule } from '../product/product.module';
 import { CustomerModule } from '../customer/customer.module';
 import { TenantModule } from '../tenant/tenant.module';
+import { CommonServicesModule } from '../../common/services/common-services.module';
 import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
@@ -23,6 +24,7 @@ import { CacheModule } from '@nestjs/cache-manager';
       ttl: 300, // 5 minutes default
       max: 1000, // Maximum number of items in cache
     }),
+    CommonServicesModule,
     forwardRef(() => ProductModule),
     forwardRef(() => CustomerModule),
     TenantModule,
