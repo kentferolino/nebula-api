@@ -23,6 +23,10 @@ import { TenantModule } from './modules/tenant/tenant.module';
 import { TenantCommonModule } from './common/tenant/tenant-common.module';
 import { TenantContextMiddleware } from './common/tenant/middleware/tenant-context.middleware';
 import { CustomerModule } from './modules/customer/customer.module';
+import { CartModule } from './modules/cart/cart.module';
+import { ProductModule } from './modules/product/product.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -88,12 +92,20 @@ import { CustomerModule } from './modules/customer/customer.module';
     // Logging
     WinstonModule.forRoot(winstonConfig),
 
+    // Event Emitter for domain events
+    EventEmitterModule.forRoot(),
+
+    // Schedule Module for cron jobs
+    ScheduleModule.forRoot(),
+
     // Feature Modules
     TenantCommonModule, // Must be before other modules that use tenant context
     HealthModule,
     AuthModule,
     TenantModule,
+    ProductModule,
     CustomerModule,
+    CartModule,
   ],
   controllers: [AppController],
   providers: [AppService],
