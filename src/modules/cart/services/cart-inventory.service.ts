@@ -6,9 +6,7 @@ import { ProductId, CompanyId } from '../../../common/types/branded-types';
 
 @Injectable()
 export class CartInventoryService {
-  constructor(
-    private readonly inventoryService: InventoryService,
-  ) {}
+  constructor(private readonly inventoryService: InventoryService) {}
 
   /**
    * Check if product quantity is available
@@ -18,15 +16,15 @@ export class CartInventoryService {
     quantity: number,
     _companyId: CompanyId,
   ): Promise<{ available: boolean; availableQuantity: number }> {
-    const inventory = await this.inventoryService.getInventoryByProduct(
-      productId,
-    );
+    const inventory =
+      await this.inventoryService.getInventoryByProduct(productId);
 
     if (!inventory) {
       return { available: false, availableQuantity: 0 };
     }
 
-    const actualAvailable = inventory.quantityAvailable - inventory.quantityReserved;
+    const actualAvailable =
+      inventory.quantityAvailable - inventory.quantityReserved;
     const available = actualAvailable >= quantity;
     return {
       available,
@@ -85,10 +83,7 @@ export class CartInventoryService {
           item.productId,
         );
         if (inventory) {
-          await this.inventoryService.reserveStock(
-            inventory.id,
-            item.quantity,
-          );
+          await this.inventoryService.reserveStock(inventory.id, item.quantity);
         }
       }),
     );

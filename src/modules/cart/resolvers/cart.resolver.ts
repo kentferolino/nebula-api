@@ -103,7 +103,9 @@ export class CartResolver {
       input.productId,
     );
     if (!result.success || !result.data) {
-      throw new Error(result.error?.message || 'Failed to remove item from cart');
+      throw new Error(
+        result.error?.message || 'Failed to remove item from cart',
+      );
     }
     return result.data;
   }
@@ -116,7 +118,10 @@ export class CartResolver {
     if (!tenantContext.companyId) {
       throw new Error('Company context required');
     }
-    const result = await this.cartService.clearCart(cartId, tenantContext.companyId);
+    const result = await this.cartService.clearCart(
+      cartId,
+      tenantContext.companyId,
+    );
     if (!result.success || !result.data) {
       throw new Error(result.error?.message || 'Failed to clear cart');
     }

@@ -37,12 +37,14 @@ export class CartCalculationService {
     // Calculate tax
     const taxAmount = cart.items.reduce((sum, item) => {
       const itemSubtotal = item.priceAtAdded * item.quantity;
-      const itemTax = itemSubtotal * (item.taxRateAtAdded || this.DEFAULT_TAX_RATE);
+      const itemTax =
+        itemSubtotal * (item.taxRateAtAdded || this.DEFAULT_TAX_RATE);
       return sum + itemTax;
     }, 0);
 
     // Calculate shipping (simplified - flat rate)
-    const shippingAmount = cart.items.length > 0 ? this.DEFAULT_SHIPPING_RATE : 0;
+    const shippingAmount =
+      cart.items.length > 0 ? this.DEFAULT_SHIPPING_RATE : 0;
 
     // Calculate discounts
     const discountAmount = cart.items.reduce((sum, item) => {
@@ -123,10 +125,8 @@ export class CartCalculationService {
     for (const item of cart.items) {
       if (item.priceChanged && item.currentPrice) {
         const difference = item.currentPrice - item.priceAtAdded;
-        const percentageChange = 
-          item.priceAtAdded > 0 
-            ? (difference / item.priceAtAdded) * 100 
-            : 0;
+        const percentageChange =
+          item.priceAtAdded > 0 ? (difference / item.priceAtAdded) * 100 : 0;
 
         notifications.push({
           itemId: item.id,

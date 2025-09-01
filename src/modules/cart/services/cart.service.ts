@@ -111,11 +111,12 @@ export class CartService {
           }
 
           // Check inventory
-          const inventoryCheck = await this.cartInventoryService.checkAvailability(
-            toProductId(input.productId),
-            input.quantity,
-            tenantContext.companyId,
-          );
+          const inventoryCheck =
+            await this.cartInventoryService.checkAvailability(
+              toProductId(input.productId),
+              input.quantity,
+              tenantContext.companyId,
+            );
 
           if (!inventoryCheck.available) {
             return {
@@ -123,7 +124,9 @@ export class CartService {
               error: {
                 code: 'INSUFFICIENT_INVENTORY',
                 message: `Only ${inventoryCheck.availableQuantity} items available`,
-                details: { availableQuantity: inventoryCheck.availableQuantity },
+                details: {
+                  availableQuantity: inventoryCheck.availableQuantity,
+                },
               },
             };
           }
@@ -151,10 +154,11 @@ export class CartService {
               quantity: input.quantity,
               priceAtAdded: product.price,
               currentPrice: product.price,
-              taxRateAtAdded: await this.cartCalculationService.getProductTaxRate(
-                toProductId(input.productId),
-                tenantContext.companyId,
-              ),
+              taxRateAtAdded:
+                await this.cartCalculationService.getProductTaxRate(
+                  toProductId(input.productId),
+                  tenantContext.companyId,
+                ),
               isAvailable: true,
               metadata: input.metadata,
             });
@@ -194,7 +198,10 @@ export class CartService {
         error: error instanceof Error ? error.message : String(error),
       });
 
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
 
@@ -227,11 +234,12 @@ export class CartService {
         }
 
         // Check inventory for new quantity
-        const inventoryCheck = await this.cartInventoryService.checkAvailability(
-          cartItem.productId,
-          quantity,
-          cart.companyId as CompanyId,
-        );
+        const inventoryCheck =
+          await this.cartInventoryService.checkAvailability(
+            cartItem.productId,
+            quantity,
+            cart.companyId as CompanyId,
+          );
 
         if (!inventoryCheck.available) {
           return {
@@ -269,7 +277,10 @@ export class CartService {
   /**
    * Remove item from cart
    */
-  async removeFromCart(cartId: string, itemId: string): Promise<CartOperationResult> {
+  async removeFromCart(
+    cartId: string,
+    itemId: string,
+  ): Promise<CartOperationResult> {
     return await this.withCartLock(cartId, async () => {
       return await this.dataSource.transaction(async (manager) => {
         const cart = await manager.findOne(Cart, {
@@ -309,7 +320,10 @@ export class CartService {
   /**
    * Clear all items from cart
    */
-  async clearCart(cartId: string, companyId: CompanyId): Promise<CartOperationResult> {
+  async clearCart(
+    cartId: string,
+    companyId: CompanyId,
+  ): Promise<CartOperationResult> {
     return await this.withCartLock(cartId, async () => {
       return await this.dataSource.transaction(async (manager) => {
         const cart = await manager.findOne(Cart, {
@@ -335,7 +349,10 @@ export class CartService {
         const updatedCart = await manager.save(Cart, cart);
 
         // Emit event
-        await this.cartEventService.emitCartEvent(CartEventType.CART_CLEARED, updatedCart);
+        await this.cartEventService.emitCartEvent(
+          CartEventType.CART_CLEARED,
+          updatedCart,
+        );
 
         return {
           success: true,
@@ -410,7 +427,9 @@ export class CartService {
       const newCart = new Cart();
       newCart.organizationId = organizationId!;
       newCart.companyId = companyId;
-      newCart.customerId = context.customerId ? toUserId(context.customerId) : undefined;
+      newCart.customerId = context.customerId
+        ? toUserId(context.customerId)
+        : undefined;
       newCart.sessionId = context.sessionId;
       newCart.status = CartStatus.ACTIVE;
       newCart.expiresAt = expiresAt;
@@ -424,10 +443,13 @@ export class CartService {
       }
 
       // Emit cart created event
-      await this.cartEventService.emitCartEvent(CartEventType.CART_CREATED, cart!);
+      await this.cartEventService.emitCartEvent(
+        CartEventType.CART_CREATED,
+        cart,
+      );
     }
 
-    return cart!;
+    return cart;
   }
 
   /**
@@ -464,7 +486,7 @@ export class CartService {
       }
 
       // Find or create user cart
-      let userCart = await manager.findOne(Cart, {
+      const userCart = await manager.findOne(Cart, {
         where: {
           customerId: userId,
           companyId,
@@ -478,7 +500,7 @@ export class CartService {
         guestCart.customerId = userId;
         guestCart.sessionId = undefined;
         const mergedCart = await manager.save(Cart, guestCart);
-        
+
         await this.cartEventService.emitCartEvent(
           CartEventType.CART_MERGED,
           mergedCart,
@@ -572,7 +594,9 @@ export class CartService {
     const warnings: string[] = [];
 
     if (cart.items.length > 20) {
-      warnings.push('Cart contains many items. Consider reviewing before checkout.');
+      warnings.push(
+        'Cart contains many items. Consider reviewing before checkout.',
+      );
     }
 
     const priceChangedItems = cart.items.filter((item) => item.priceChanged);
@@ -584,7 +608,9 @@ export class CartService {
 
     const unavailableItems = cart.items.filter((item) => !item.isAvailable);
     if (unavailableItems.length > 0) {
-      warnings.push(`${unavailableItems.length} item(s) are currently unavailable.`);
+      warnings.push(
+        `${unavailableItems.length} item(s) are currently unavailable.`,
+      );
     }
 
     const expiryDate = new Date(cart.expiresAt);
@@ -649,7 +675,10 @@ export class CartService {
     }
     const cart = await this.findById(cartId, companyId as CompanyId);
     if (cart) {
-      await this.cartEventService.emitCartEvent(CartEventType.CART_CONVERTED, cart);
+      await this.cartEventService.emitCartEvent(
+        CartEventType.CART_CONVERTED,
+        cart,
+      );
     }
   }
 }

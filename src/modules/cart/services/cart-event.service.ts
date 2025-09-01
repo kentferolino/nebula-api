@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cart } from '../entities/cart.entity';
-import { CartEventType, CartEventPayload } from '../interfaces/cart-operation.interface';
+import {
+  CartEventType,
+  CartEventPayload,
+} from '../interfaces/cart-operation.interface';
 
 @Injectable()
 export class CartEventService {

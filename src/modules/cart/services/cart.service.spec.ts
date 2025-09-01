@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
@@ -13,8 +13,6 @@ import { ProductService } from '../../product/services/product.service';
 import { Cart, CartStatus } from '../entities/cart.entity';
 import { CartItem } from '../entities/cart-item.entity';
 import { Product } from '../../product/entities/product.entity';
-import { ProductVariant } from '../../product/entities/product-variant.entity';
-import { CartTestFactory } from '../../../../test/factories/cart-test.factory';
 import {
   toOrganizationId,
   toCompanyId,
@@ -23,7 +21,6 @@ import {
 } from '../../../common/types/branded-types';
 import { faker } from '@faker-js/faker';
 import { AddToCartInput } from '../dto/add-to-cart.input';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
 
 describe('CartService', () => {
   let service: CartService;
@@ -37,7 +34,6 @@ describe('CartService', () => {
   let cartSessionService: CartSessionService;
   let cartEventService: CartEventService;
   let tenantContextService: TenantContextService;
-  let cartTestFactory: CartTestFactory;
 
   const mockDataSource = {
     createQueryRunner: jest.fn(),
@@ -124,7 +120,7 @@ describe('CartService', () => {
         {
           provide: CartSessionService,
           useValue: {
-            getCartFromSession: jest.fn(),
+            getSessionCart: jest.fn(),
             saveCartToSession: jest.fn(),
             clearCartSession: jest.fn(),
           },
@@ -169,24 +165,24 @@ describe('CartService', () => {
     cartCalculationService = module.get<CartCalculationService>(
       CartCalculationService,
     );
-    cartInventoryService = module.get<CartInventoryService>(
-      CartInventoryService,
-    );
+    cartInventoryService =
+      module.get<CartInventoryService>(CartInventoryService);
     cartSessionService = module.get<CartSessionService>(CartSessionService);
     cartEventService = module.get<CartEventService>(CartEventService);
-    tenantContextService = module.get<TenantContextService>(
-      TenantContextService,
-    );
+    tenantContextService =
+      module.get<TenantContextService>(TenantContextService);
 
     mockDataSource.createQueryRunner.mockReturnValue(mockQueryRunner);
-    mockDataSource.transaction.mockImplementation((fn) => fn(mockQueryRunner.manager));
+    mockDataSource.transaction.mockImplementation((fn) =>
+      fn(mockQueryRunner.manager),
+    );
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('getCart', () => {
+  describe('findById', () => {
     it('should return a cart by id', async () => {
       const organizationId = toOrganizationId(faker.string.uuid());
       const companyId = toCompanyId(faker.string.uuid());
@@ -198,11 +194,7 @@ describe('CartService', () => {
 
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(mockCart);
 
-      const result = await service.getCart(
-        mockCart.id,
-        organizationId,
-        companyId,
-      );
+      const result = await service.findById(mockCart.id, companyId);
 
       expect(result).toEqual(mockCart);
       expect(cartRepository.findOne).toHaveBeenCalledWith({
@@ -222,7 +214,7 @@ describe('CartService', () => {
 
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(null);
 
-      const result = await service.getCart(cartId, organizationId, companyId);
+      const result = await service.findById(cartId, companyId);
 
       expect(result).toBeNull();
     });
@@ -240,14 +232,10 @@ describe('CartService', () => {
 
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(mockCart);
 
-      const result = await service.getOrCreateCart(
-        {
-          customerId,
-          companyId: companyId,
-        },
-        organizationId,
-        companyId,
-      );
+      const result = await service.getOrCreateCart({
+        customerId,
+        companyId: companyId,
+      });
 
       expect(result).toEqual(mockCart);
       expect(cartRepository.findOne).toHaveBeenCalledWith({
@@ -270,18 +258,16 @@ describe('CartService', () => {
       newCart.customerId = toUserId(customerId);
       newCart.status = CartStatus.ACTIVE;
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
+      jest
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(null);
       jest.spyOn(cartRepository, 'save').mockResolvedValue(newCart);
 
-      const result = await service.getOrCreateCart(
-        {
-          customerId,
-          companyId: companyId,
-        },
-        organizationId,
-        companyId,
-      );
+      const result = await service.getOrCreateCart({
+        customerId,
+        companyId: companyId,
+      });
 
       expect(result).toEqual(newCart);
       expect(cartRepository.save).toHaveBeenCalled();
@@ -296,22 +282,20 @@ describe('CartService', () => {
       sessionCart.sessionId = sessionId;
       sessionCart.status = CartStatus.ACTIVE;
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
       jest
-        .spyOn(cartSessionService, 'getCartFromSession')
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
+      jest
+        .spyOn(cartSessionService, 'getSessionCart')
         .mockResolvedValue(sessionCart);
 
-      const result = await service.getOrCreateCart(
-        {
-          sessionId,
-          companyId: companyId,
-        },
-        organizationId,
-        companyId,
-      );
+      const result = await service.getOrCreateCart({
+        sessionId,
+        companyId: companyId,
+      });
 
       expect(result).toEqual(sessionCart);
-      expect(cartSessionService.getCartFromSession).toHaveBeenCalledWith(
+      expect(cartSessionService.getSessionCart).toHaveBeenCalledWith(
         sessionId,
       );
     });
@@ -333,7 +317,7 @@ describe('CartService', () => {
       const product = new Product();
       product.id = productId;
       product.name = 'Test Product';
-      product.basePrice = 100;
+      product.price = 100;
 
       const input: AddToCartInput = {
         cartId: cart.id,
@@ -347,26 +331,26 @@ describe('CartService', () => {
         available: true,
         availableQuantity: 10,
       });
-      jest.spyOn(cartInventoryService, 'reserveInventory').mockResolvedValue(true);
-      jest.spyOn(cartItemRepository, 'save').mockImplementation((item) =>
-        Promise.resolve(item as CartItem),
-      );
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 200,
-        taxAmount: 16,
-        shippingAmount: 10,
-        discountAmount: 0,
-        total: 226,
-        currency: 'USD',
-        itemCount: 2,
-      });
+      jest
+        .spyOn(cartInventoryService, 'reserveInventory')
+        .mockResolvedValue(true);
+      jest
+        .spyOn(cartItemRepository, 'save')
+        .mockImplementation((item) => Promise.resolve(item as CartItem));
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 200,
+          taxAmount: 16,
+          shippingAmount: 10,
+          discountAmount: 0,
+          total: 226,
+          currency: 'USD',
+          itemCount: 2,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
-      const result = await service.addToCart(
-        input,
-        organizationId,
-        companyId,
-      );
+      const result = await service.addToCart(input);
 
       expect(result.success).toBe(true);
       expect(result.data).toEqual(cart);
@@ -403,11 +387,7 @@ describe('CartService', () => {
         availableQuantity: 2,
       });
 
-      const result = await service.addToCart(
-        input,
-        organizationId,
-        companyId,
-      );
+      const result = await service.addToCart(input);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('INSUFFICIENT_INVENTORY');
@@ -417,7 +397,7 @@ describe('CartService', () => {
       const organizationId = toOrganizationId(faker.string.uuid());
       const companyId = toCompanyId(faker.string.uuid());
       const productId = faker.string.uuid();
-      
+
       const existingItem = new CartItem();
       existingItem.id = faker.string.uuid();
       existingItem.productId = toProductId(productId);
@@ -431,7 +411,7 @@ describe('CartService', () => {
       const product = new Product();
       product.id = productId;
       product.name = 'Test Product';
-      product.basePrice = 100;
+      product.price = 100;
 
       const input: AddToCartInput = {
         cartId: cart.id,
@@ -445,26 +425,26 @@ describe('CartService', () => {
         available: true,
         availableQuantity: 10,
       });
-      jest.spyOn(cartInventoryService, 'reserveInventory').mockResolvedValue(true);
-      jest.spyOn(cartItemRepository, 'save').mockImplementation((item) =>
-        Promise.resolve(item as CartItem),
-      );
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 300,
-        taxAmount: 24,
-        shippingAmount: 10,
-        discountAmount: 0,
-        total: 334,
-        currency: 'USD',
-        itemCount: 3,
-      });
+      jest
+        .spyOn(cartInventoryService, 'reserveInventory')
+        .mockResolvedValue(true);
+      jest
+        .spyOn(cartItemRepository, 'save')
+        .mockImplementation((item) => Promise.resolve(item as CartItem));
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 300,
+          taxAmount: 24,
+          shippingAmount: 10,
+          discountAmount: 0,
+          total: 334,
+          currency: 'USD',
+          itemCount: 3,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
-      const result = await service.addToCart(
-        input,
-        organizationId,
-        companyId,
-      );
+      const result = await service.addToCart(input);
 
       expect(result.success).toBe(true);
       expect(existingItem.quantity).toBe(3); // 1 + 2
@@ -476,7 +456,7 @@ describe('CartService', () => {
       const organizationId = toOrganizationId(faker.string.uuid());
       const companyId = toCompanyId(faker.string.uuid());
       const itemId = faker.string.uuid();
-      
+
       const cartItem = new CartItem();
       cartItem.id = itemId;
       cartItem.quantity = 2;
@@ -493,15 +473,17 @@ describe('CartService', () => {
         availableQuantity: 10,
       });
       jest.spyOn(cartItemRepository, 'save').mockResolvedValue(cartItem);
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 500,
-        taxAmount: 40,
-        shippingAmount: 10,
-        discountAmount: 0,
-        total: 550,
-        currency: 'USD',
-        itemCount: 5,
-      });
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 500,
+          taxAmount: 40,
+          shippingAmount: 10,
+          discountAmount: 0,
+          total: 550,
+          currency: 'USD',
+          itemCount: 5,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
       const result = await service.updateCartItem(
@@ -520,7 +502,7 @@ describe('CartService', () => {
       const organizationId = toOrganizationId(faker.string.uuid());
       const companyId = toCompanyId(faker.string.uuid());
       const itemId = faker.string.uuid();
-      
+
       const cartItem = new CartItem();
       cartItem.id = itemId;
       cartItem.quantity = 2;
@@ -586,20 +568,24 @@ describe('CartService', () => {
       cart.items = [cartItem];
 
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(cart);
-      jest.spyOn(cartInventoryService, 'releaseInventory').mockResolvedValue(true);
+      jest
+        .spyOn(cartInventoryService, 'releaseInventory')
+        .mockResolvedValue(true);
       jest.spyOn(cartItemRepository, 'delete').mockResolvedValue({
         affected: 1,
         raw: {},
       });
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 0,
-        taxAmount: 0,
-        shippingAmount: 0,
-        discountAmount: 0,
-        total: 0,
-        currency: 'USD',
-        itemCount: 0,
-      });
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 0,
+          taxAmount: 0,
+          shippingAmount: 0,
+          discountAmount: 0,
+          total: 0,
+          currency: 'USD',
+          itemCount: 0,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
       const result = await service.removeFromCart(
@@ -656,27 +642,27 @@ describe('CartService', () => {
       cart.items = [item1, item2];
 
       jest.spyOn(cartRepository, 'findOne').mockResolvedValue(cart);
-      jest.spyOn(cartInventoryService, 'releaseInventory').mockResolvedValue(true);
+      jest
+        .spyOn(cartInventoryService, 'releaseInventory')
+        .mockResolvedValue(true);
       jest.spyOn(cartItemRepository, 'delete').mockResolvedValue({
         affected: 2,
         raw: {},
       });
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 0,
-        taxAmount: 0,
-        shippingAmount: 0,
-        discountAmount: 0,
-        total: 0,
-        currency: 'USD',
-        itemCount: 0,
-      });
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 0,
+          taxAmount: 0,
+          shippingAmount: 0,
+          discountAmount: 0,
+          total: 0,
+          currency: 'USD',
+          itemCount: 0,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
-      const result = await service.clearCart(
-        cartId,
-        organizationId,
-        companyId,
-      );
+      const result = await service.clearCart(cartId, organizationId, companyId);
 
       expect(result.success).toBe(true);
       expect(cart.items).toHaveLength(0);
@@ -693,7 +679,9 @@ describe('CartService', () => {
       const customerId = faker.string.uuid();
       const sessionId = faker.string.uuid();
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
+      jest
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
 
       const guestItem = new CartItem();
       guestItem.id = faker.string.uuid();
@@ -716,24 +704,26 @@ describe('CartService', () => {
       userCart.items = [userItem];
 
       jest
-        .spyOn(cartSessionService, 'getCartFromSession')
+        .spyOn(cartSessionService, 'getSessionCart')
         .mockResolvedValue(guestCart);
       jest
         .spyOn(cartRepository, 'findOne')
         .mockResolvedValueOnce(userCart)
         .mockResolvedValueOnce(guestCart);
-      jest.spyOn(cartItemRepository, 'save').mockImplementation((item) =>
-        Promise.resolve(item as CartItem),
-      );
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 300,
-        taxAmount: 24,
-        shippingAmount: 10,
-        discountAmount: 0,
-        total: 334,
-        currency: 'USD',
-        itemCount: 3,
-      });
+      jest
+        .spyOn(cartItemRepository, 'save')
+        .mockImplementation((item) => Promise.resolve(item as CartItem));
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 300,
+          taxAmount: 24,
+          shippingAmount: 10,
+          discountAmount: 0,
+          total: 334,
+          currency: 'USD',
+          itemCount: 3,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(userCart);
       jest.spyOn(cartRepository, 'update').mockResolvedValue({
         affected: 1,
@@ -763,7 +753,9 @@ describe('CartService', () => {
       const customerId = faker.string.uuid();
       const sessionId = faker.string.uuid();
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
+      jest
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
 
       const guestItem = new CartItem();
       guestItem.id = faker.string.uuid();
@@ -776,7 +768,7 @@ describe('CartService', () => {
       guestCart.items = [guestItem];
 
       jest
-        .spyOn(cartSessionService, 'getCartFromSession')
+        .spyOn(cartSessionService, 'getSessionCart')
         .mockResolvedValue(guestCart);
       jest
         .spyOn(cartRepository, 'findOne')
@@ -819,37 +811,37 @@ describe('CartService', () => {
         available: true,
         availableQuantity: 100,
       });
-      jest.spyOn(cartInventoryService, 'reserveInventory').mockResolvedValue(true);
-      jest.spyOn(cartItemRepository, 'save').mockImplementation((item) =>
-        Promise.resolve(item as CartItem),
-      );
-      jest.spyOn(cartCalculationService, 'calculateCartTotals').mockResolvedValue({
-        subtotal: 100,
-        taxAmount: 8,
-        shippingAmount: 10,
-        discountAmount: 0,
-        total: 118,
-        currency: 'USD',
-        itemCount: 1,
-      });
+      jest
+        .spyOn(cartInventoryService, 'reserveInventory')
+        .mockResolvedValue(true);
+      jest
+        .spyOn(cartItemRepository, 'save')
+        .mockImplementation((item) => Promise.resolve(item as CartItem));
+      jest
+        .spyOn(cartCalculationService, 'calculateCartTotals')
+        .mockResolvedValue({
+          subtotal: 100,
+          taxAmount: 8,
+          shippingAmount: 10,
+          discountAmount: 0,
+          total: 118,
+          currency: 'USD',
+          itemCount: 1,
+        });
       jest.spyOn(cartRepository, 'save').mockResolvedValue(cart);
 
       const operations = Array(10)
         .fill(null)
         .map((_, i) =>
-          service.addToCart(
-            {
-              cartId,
-              productId: faker.string.uuid(),
-              quantity: 1,
-            },
-            organizationId,
-            companyId,
-          ),
+          service.addToCart({
+            cartId,
+            productId: faker.string.uuid(),
+            quantity: 1,
+          }),
         );
 
       const results = await Promise.all(operations);
-      
+
       expect(results.every((r) => r.success)).toBe(true);
     });
   });
@@ -872,20 +864,15 @@ describe('CartService', () => {
         .spyOn(cartInventoryService, 'reserveInventory')
         .mockRejectedValue(new Error('Inventory reservation failed'));
 
-      const result = await service.addToCart(
-        {
-          cartId,
-          productId: faker.string.uuid(),
-          quantity: 5,
-        },
-        organizationId,
-        companyId,
-      );
+      const result = await service.addToCart({
+        cartId,
+        productId: faker.string.uuid(),
+        quantity: 5,
+      });
 
       expect(result.success).toBe(false);
       expect(result.error?.message).toContain('Inventory reservation failed');
       expect(mockQueryRunner.rollbackTransaction).toHaveBeenCalled();
     });
   });
-
 });

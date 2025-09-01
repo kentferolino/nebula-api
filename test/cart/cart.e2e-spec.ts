@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
 import { DataSource } from 'typeorm';
 import { faker } from '@faker-js/faker';
@@ -14,8 +14,6 @@ import { User } from '../../src/modules/auth/entities/user.entity';
 import {
   toOrganizationId,
   toCompanyId,
-  toUserId,
-  toProductId,
 } from '../../src/common/types/branded-types';
 import * as jwt from 'jsonwebtoken';
 
@@ -98,7 +96,7 @@ describe('Cart E2E Tests', () => {
             name: `Test Product ${i + 1}`,
             description: faker.commerce.productDescription(),
             sku: `SKU-${i + 1}`,
-            basePrice: parseFloat(faker.commerce.price({ min: 10, max: 100 })),
+            price: parseFloat(faker.commerce.price({ min: 10, max: 100 })),
             currency: 'USD',
             isActive: true,
             createdAt: new Date(),
@@ -191,7 +189,9 @@ describe('Cart E2E Tests', () => {
           .expect(200);
 
         expect(response.body.data.createGuestCart).toBeDefined();
-        expect(response.body.data.createGuestCart.status).toBe(CartStatus.ACTIVE);
+        expect(response.body.data.createGuestCart.status).toBe(
+          CartStatus.ACTIVE,
+        );
         expect(response.body.data.createGuestCart.sessionId).toBe(sessionId);
         expect(response.body.data.createGuestCart.customerId).toBeNull();
       });
@@ -254,14 +254,16 @@ describe('Cart E2E Tests', () => {
 
         expect(response.body.data.addToCart).toBeDefined();
         expect(response.body.data.addToCart.items).toHaveLength(1);
-        expect(response.body.data.addToCart.items[0].productId).toBe(product.id);
+        expect(response.body.data.addToCart.items[0].productId).toBe(
+          product.id,
+        );
         expect(response.body.data.addToCart.items[0].quantity).toBe(2);
         expect(response.body.data.addToCart.subtotal).toBeGreaterThan(0);
       });
 
       it('should update quantity when adding same product again', async () => {
         const product = testProducts[0];
-        
+
         // Add item first time
         await request(app.getHttpServer())
           .post('/graphql')
@@ -755,7 +757,7 @@ describe('Cart E2E Tests', () => {
           .expect(200);
 
         expect(response.body.data.mergeGuestCart.items).toHaveLength(2);
-        
+
         const productIds = response.body.data.mergeGuestCart.items.map(
           (item: any) => item.productId,
         );
@@ -1047,8 +1049,8 @@ describe('Cart E2E Tests', () => {
       );
 
       const responses = await Promise.all(operations);
-      
-      responses.forEach((response) => {
+
+      responses.forEach((response: any) => {
         expect(response.status).toBe(200);
         expect(response.body.data.addToCart).toBeDefined();
       });

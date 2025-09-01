@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -239,11 +239,9 @@ describe('Cart GraphQL E2E Tests', () => {
         const requests = Array(5)
           .fill(null)
           .map(() =>
-            request(app.getHttpServer())
-              .post('/graphql')
-              .send({
-                query: CREATE_CART_MUTATION,
-              }),
+            request(app.getHttpServer()).post('/graphql').send({
+              query: CREATE_CART_MUTATION,
+            }),
           );
 
         const responses = await Promise.all(requests);
@@ -290,7 +288,9 @@ describe('Cart GraphQL E2E Tests', () => {
 
         expect(response.body.data.addToCart).toBeDefined();
         expect(response.body.data.addToCart.items).toHaveLength(1);
-        expect(response.body.data.addToCart.items[0].productId).toBe(testProductId);
+        expect(response.body.data.addToCart.items[0].productId).toBe(
+          testProductId,
+        );
         expect(response.body.data.addToCart.items[0].quantity).toBe(2);
       });
 
@@ -314,7 +314,7 @@ describe('Cart GraphQL E2E Tests', () => {
 
       it('should handle product variants', async () => {
         const variantId = faker.string.uuid();
-        
+
         const response = await request(app.getHttpServer())
           .post('/graphql')
           .send({
@@ -572,11 +572,9 @@ describe('Cart GraphQL E2E Tests', () => {
     describe('Cart Queries', () => {
       it('should get active cart', async () => {
         // Create a cart first
-        await request(app.getHttpServer())
-          .post('/graphql')
-          .send({
-            query: CREATE_CART_MUTATION,
-          });
+        await request(app.getHttpServer()).post('/graphql').send({
+          query: CREATE_CART_MUTATION,
+        });
 
         const response = await request(app.getHttpServer())
           .post('/graphql')
@@ -627,7 +625,7 @@ describe('Cart GraphQL E2E Tests', () => {
     describe('Guest Cart Operations', () => {
       it('should create guest cart with session', async () => {
         const sessionId = faker.string.uuid();
-        
+
         const CREATE_GUEST_CART = `
           mutation CreateGuestCart($sessionId: String!) {
             createGuestCart(sessionId: $sessionId) {
@@ -655,7 +653,7 @@ describe('Cart GraphQL E2E Tests', () => {
 
       it('should merge guest cart on authentication', async () => {
         const sessionId = faker.string.uuid();
-        
+
         // Create guest cart
         const CREATE_GUEST_CART = `
           mutation CreateGuestCart($sessionId: String!) {

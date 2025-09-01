@@ -136,7 +136,8 @@ describe('CartService (Simple)', () => {
     }).compile();
 
     service = module.get<CartService>(CartService);
-    tenantContextService = module.get<TenantContextService>(TenantContextService);
+    tenantContextService =
+      module.get<TenantContextService>(TenantContextService);
     productService = module.get<ProductService>(ProductService);
   });
 
@@ -187,13 +188,15 @@ describe('CartService (Simple)', () => {
         userId,
       } as any);
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
+      jest
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
 
       // Mock product
       const mockProduct = new Product();
       mockProduct.id = productId;
       mockProduct.name = 'Test Product';
-      mockProduct.basePrice = 50;
+      mockProduct.price = 50;
       jest.spyOn(productService, 'findOne').mockResolvedValue(mockProduct);
 
       // Mock cart
@@ -208,13 +211,15 @@ describe('CartService (Simple)', () => {
       jest.spyOn(cartRepository, 'save').mockResolvedValue(mockCart);
 
       const cartItemRepository = service['cartItemRepository'];
-      jest.spyOn(cartItemRepository, 'save').mockImplementation((item) =>
-        Promise.resolve(item as CartItem),
-      );
+      jest
+        .spyOn(cartItemRepository, 'save')
+        .mockImplementation((item) => Promise.resolve(item as CartItem));
 
       // Mock manager methods for transaction
       mockManager.findOne.mockResolvedValue(mockCart);
-      mockManager.save.mockImplementation((entity, data) => Promise.resolve(data || entity));
+      mockManager.save.mockImplementation((entity, data) =>
+        Promise.resolve(data || entity),
+      );
 
       const result = await service.addToCart({
         cartId: mockCart.id,
@@ -238,7 +243,9 @@ describe('CartService (Simple)', () => {
         userId,
       } as any);
 
-      jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(organizationId);
+      jest
+        .spyOn(tenantContextService, 'getOrganizationId')
+        .mockReturnValue(organizationId);
       jest.spyOn(productService, 'findOne').mockResolvedValue(null);
 
       // Mock cart

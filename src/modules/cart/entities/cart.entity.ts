@@ -10,7 +10,13 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { Field, ObjectType, ID, registerEnumType, Float } from '@nestjs/graphql';
+import {
+  Field,
+  ObjectType,
+  ID,
+  registerEnumType,
+  Float,
+} from '@nestjs/graphql';
 import { TenantEntity } from '../../../common/entities/tenant.entity';
 import { CartItem } from './cart-item.entity';
 import { CustomerProfile } from '../../customer/entities/customer-profile.entity';

@@ -263,7 +263,7 @@ export class TenantQueryBuilderService {
   /**
    * Clear cache for a specific tenant
    */
-  async clearTenantCache(_entityName?: string): Promise<void> {
+  async clearTenantCache(): Promise<void> {
     // Note: This is a simplified version. In production, you'd need
     // a cache manager that supports pattern-based deletion
     // For now, we'll just clear all cache entries

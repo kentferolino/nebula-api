@@ -9,7 +9,6 @@ import {
   toOrganizationId,
   toCompanyId,
   toUserId,
-  toProductId,
 } from '../../src/common/types/branded-types';
 import { CartStatus } from '../../src/modules/cart/entities/cart.entity';
 import { AddToCartInput } from '../../src/modules/cart/dto/add-to-cart.input';
@@ -58,7 +57,8 @@ describe('Cart Workflow Integration Tests', () => {
     }).compile();
 
     cartService = module.get<CartService>(CartService);
-    tenantContextService = module.get<TenantContextService>(TenantContextService);
+    tenantContextService =
+      module.get<TenantContextService>(TenantContextService);
     productService = module.get<ProductService>(ProductService);
 
     // Mock tenant context
@@ -68,8 +68,12 @@ describe('Cart Workflow Integration Tests', () => {
       userId: testUserId,
     } as any);
 
-    jest.spyOn(tenantContextService, 'getOrganizationId').mockReturnValue(testOrganizationId);
-    jest.spyOn(tenantContextService, 'getCompanyId').mockReturnValue(testCompanyId);
+    jest
+      .spyOn(tenantContextService, 'getOrganizationId')
+      .mockReturnValue(testOrganizationId);
+    jest
+      .spyOn(tenantContextService, 'getCompanyId')
+      .mockReturnValue(testCompanyId);
   });
 
   afterAll(async () => {
@@ -110,7 +114,7 @@ describe('Cart Workflow Integration Tests', () => {
       };
 
       const addResult = await cartService.addToCart(addInput);
-      
+
       expect(addResult.success).toBe(true);
       expect(addResult.data).toBeDefined();
       expect(addResult.data?.items).toHaveLength(1);
@@ -135,7 +139,8 @@ describe('Cart Workflow Integration Tests', () => {
       mockProduct2.organizationId = testOrganizationId;
       mockProduct2.companyId = testCompanyId;
 
-      jest.spyOn(productService, 'findOne')
+      jest
+        .spyOn(productService, 'findOne')
         .mockResolvedValueOnce(mockProduct2)
         .mockResolvedValueOnce(mockProduct);
 
@@ -146,7 +151,7 @@ describe('Cart Workflow Integration Tests', () => {
       };
 
       const addResult2 = await cartService.addToCart(addInput2);
-      
+
       expect(addResult2.success).toBe(true);
       expect(addResult2.data?.items).toHaveLength(2);
 
@@ -163,7 +168,7 @@ describe('Cart Workflow Integration Tests', () => {
 
       // Step 7: Clear cart
       const clearResult = await cartService.clearCart(cart.id, testCompanyId);
-      
+
       expect(clearResult.success).toBe(true);
       expect(clearResult.data?.items).toHaveLength(0);
       expect(clearResult.data?.subtotal).toBe(0);
@@ -205,12 +210,12 @@ describe('Cart Workflow Integration Tests', () => {
       };
 
       const addResult = await cartService.addToCart(addInput);
-      
+
       expect(addResult.success).toBe(true);
       expect(addResult.data?.items).toHaveLength(1);
 
       // Step 3: Simulate login and merge
-      const userCart = await cartService.getOrCreateCart(
+      await cartService.getOrCreateCart(
         {
           customerId: testUserId,
           companyId: testCompanyId,
@@ -249,7 +254,9 @@ describe('Cart Workflow Integration Tests', () => {
           const product = new Product();
           product.id = faker.string.uuid();
           product.name = `Product ${i + 1}`;
-          product.basePrice = parseFloat(faker.commerce.price({ min: 10, max: 100 }));
+          product.basePrice = parseFloat(
+            faker.commerce.price({ min: 10, max: 100 }),
+          );
           product.organizationId = testOrganizationId;
           product.companyId = testCompanyId;
           return product;
@@ -330,9 +337,24 @@ describe('Cart Workflow Integration Tests', () => {
 
       // Add items with known prices
       const products = [
-        { id: faker.string.uuid(), name: 'Product 1', basePrice: 100.00, quantity: 2 },
-        { id: faker.string.uuid(), name: 'Product 2', basePrice: 50.00, quantity: 3 },
-        { id: faker.string.uuid(), name: 'Product 3', basePrice: 25.00, quantity: 1 },
+        {
+          id: faker.string.uuid(),
+          name: 'Product 1',
+          basePrice: 100.0,
+          quantity: 2,
+        },
+        {
+          id: faker.string.uuid(),
+          name: 'Product 2',
+          basePrice: 50.0,
+          quantity: 3,
+        },
+        {
+          id: faker.string.uuid(),
+          name: 'Product 3',
+          basePrice: 25.0,
+          quantity: 1,
+        },
       ];
 
       for (const productData of products) {
@@ -361,8 +383,8 @@ describe('Cart Workflow Integration Tests', () => {
       expect(finalCart?.items).toHaveLength(3);
 
       // Calculate expected totals
-      const expectedSubtotal = (100 * 2) + (50 * 3) + (25 * 1); // 375
-      
+      const expectedSubtotal = 100 * 2 + 50 * 3 + 25 * 1; // 375
+
       expect(finalCart?.subtotal).toBe(expectedSubtotal);
       expect(finalCart?.total).toBeGreaterThan(0);
       expect(finalCart?.total).toBeGreaterThanOrEqual(finalCart?.subtotal || 0);

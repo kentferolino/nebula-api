@@ -35,10 +35,7 @@ export class CartCleanupService {
       for (const cart of expiredCarts) {
         cart.status = CartStatus.EXPIRED;
         await this.cartRepository.save(cart);
-        await this.cartEventService.emitCartEvent(
-          'cart.expired' as any,
-          cart,
-        );
+        await this.cartEventService.emitCartEvent('cart.expired' as any, cart);
       }
 
       this.logger.log(`Cleaned up ${expiredCarts.length} expired carts`);

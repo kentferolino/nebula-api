@@ -18,7 +18,9 @@ export class CartItemResolver {
   }
 
   @ResolveField(() => ProductVariant, { nullable: true })
-  async productVariant(@Parent() cartItem: CartItem): Promise<ProductVariant | null> {
+  productVariant(
+    @Parent() cartItem: CartItem,
+  ): ProductVariant | null {
     if (!cartItem.productVariantId) {
       return null;
     }

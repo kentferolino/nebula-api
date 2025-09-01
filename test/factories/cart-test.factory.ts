@@ -3,16 +3,11 @@ import { Repository, DataSource } from 'typeorm';
 import { Cart, CartStatus } from '../../src/modules/cart/entities/cart.entity';
 import { CartItem } from '../../src/modules/cart/entities/cart-item.entity';
 import { Product } from '../../src/modules/product/entities/product.entity';
-import { ProductVariant } from '../../src/modules/product/entities/product-variant.entity';
-import { CustomerProfile } from '../../src/modules/customer/entities/customer-profile.entity';
 import {
   toOrganizationId,
   toCompanyId,
   toUserId,
   toProductId,
-  toCartId,
-  toCartItemId,
-  toCustomerId,
 } from '../../src/common/types/branded-types';
 
 export interface CreateTestCartOptions {
@@ -45,14 +40,10 @@ export interface CreateTestCartItemOptions {
 export class CartTestFactory {
   private cartRepository: Repository<Cart>;
   private cartItemRepository: Repository<CartItem>;
-  private productRepository: Repository<Product>;
-  private customerRepository: Repository<CustomerProfile>;
 
-  constructor(private dataSource: DataSource) {
+  constructor(dataSource: DataSource) {
     this.cartRepository = dataSource.getRepository(Cart);
     this.cartItemRepository = dataSource.getRepository(CartItem);
-    this.productRepository = dataSource.getRepository(Product);
-    this.customerRepository = dataSource.getRepository(CustomerProfile);
   }
 
   /**
@@ -65,15 +56,16 @@ export class CartTestFactory {
     const cart = new Cart();
     cart.id = faker.string.uuid();
     cart.organizationId = toOrganizationId(
-      options.organizationId || faker.string.uuid()
+      options.organizationId || faker.string.uuid(),
     );
     cart.companyId = toCompanyId(options.companyId || faker.string.uuid());
     cart.customerId = options.customerId
       ? toUserId(options.customerId)
       : options.sessionId
-      ? undefined
-      : toUserId(faker.string.uuid());
-    cart.sessionId = options.sessionId || (!cart.customerId ? faker.string.uuid() : undefined);
+        ? undefined
+        : toUserId(faker.string.uuid());
+    cart.sessionId =
+      options.sessionId || (!cart.customerId ? faker.string.uuid() : undefined);
     cart.status = options.status || CartStatus.ACTIVE;
     cart.expiresAt = expiresAt;
     cart.currency = options.currency || 'USD';
@@ -94,9 +86,14 @@ export class CartTestFactory {
    * Generate mock cart item data without persisting
    */
   generateMockCartItem(options: CreateTestCartItemOptions = {}): CartItem {
-    const priceAtAdded = options.priceAtAdded || faker.number.float({ min: 10, max: 500, fractionDigits: 2 });
-    const currentPrice = options.currentPrice || 
-      (options.priceChanged ? faker.number.float({ min: 10, max: 500, fractionDigits: 2 }) : priceAtAdded);
+    const priceAtAdded =
+      options.priceAtAdded ||
+      faker.number.float({ min: 10, max: 500, fractionDigits: 2 });
+    const currentPrice =
+      options.currentPrice ||
+      (options.priceChanged
+        ? faker.number.float({ min: 10, max: 500, fractionDigits: 2 })
+        : priceAtAdded);
 
     const item = new CartItem();
     item.id = faker.string.uuid();
@@ -108,8 +105,12 @@ export class CartTestFactory {
     item.currentPrice = currentPrice;
     item.taxRateAtAdded = options.taxRate || 0.08;
     item.discountPercentage = options.discountPercentage || 0;
-    item.priceChanged = options.priceChanged !== undefined ? options.priceChanged : currentPrice !== priceAtAdded;
-    item.isAvailable = options.isAvailable !== undefined ? options.isAvailable : true;
+    item.priceChanged =
+      options.priceChanged !== undefined
+        ? options.priceChanged
+        : currentPrice !== priceAtAdded;
+    item.isAvailable =
+      options.isAvailable !== undefined ? options.isAvailable : true;
     item.unavailableReason = options.unavailableReason;
     item.version = 1;
     item.createdAt = new Date();
@@ -123,19 +124,20 @@ export class CartTestFactory {
    */
   async createCart(options: CreateTestCartOptions = {}): Promise<Cart> {
     const cart = this.generateMockCart(options);
-    
+
     // Generate cart items
     const itemCount = options.itemCount || 0;
     const items: CartItem[] = [];
-    
+
     for (let i = 0; i < itemCount; i++) {
       const item = this.generateMockCartItem({
         cartId: cart.id,
         priceChanged: options.withPriceChanges && i % 2 === 0,
         isAvailable: !(options.withUnavailableItems && i % 3 === 0),
-        unavailableReason: options.withUnavailableItems && i % 3 === 0 
-          ? 'Out of stock' 
-          : undefined,
+        unavailableReason:
+          options.withUnavailableItems && i % 3 === 0
+            ? 'Out of stock'
+            : undefined,
       });
       items.push(item);
     }
@@ -150,10 +152,10 @@ export class CartTestFactory {
 
     // Save cart and items
     const savedCart = await this.cartRepository.save(cart);
-    
+
     if (items.length > 0) {
       const savedItems = await this.cartItemRepository.save(
-        items.map(item => ({ ...item, cartId: savedCart.id }))
+        items.map((item) => ({ ...item, cartId: savedCart.id })),
       );
       savedCart.items = savedItems;
     }
@@ -164,9 +166,12 @@ export class CartTestFactory {
   /**
    * Create multiple test carts
    */
-  async createMultipleCarts(count: number, options: CreateTestCartOptions = {}): Promise<Cart[]> {
+  async createMultipleCarts(
+    count: number,
+    options: CreateTestCartOptions = {},
+  ): Promise<Cart[]> {
     const carts: Cart[] = [];
-    
+
     for (let i = 0; i < count; i++) {
       const cart = await this.createCart({
         ...options,
@@ -181,7 +186,9 @@ export class CartTestFactory {
   /**
    * Create an abandoned cart
    */
-  async createAbandonedCart(options: CreateTestCartOptions = {}): Promise<Cart> {
+  async createAbandonedCart(
+    options: CreateTestCartOptions = {},
+  ): Promise<Cart> {
     const cart = await this.createCart({
       ...options,
       status: CartStatus.ABANDONED,
@@ -198,7 +205,10 @@ export class CartTestFactory {
   /**
    * Create a guest cart ready for merging
    */
-  async createGuestCart(sessionId: string, options: CreateTestCartOptions = {}): Promise<Cart> {
+  async createGuestCart(
+    sessionId: string,
+    options: CreateTestCartOptions = {},
+  ): Promise<Cart> {
     return this.createCart({
       ...options,
       sessionId,
@@ -210,7 +220,10 @@ export class CartTestFactory {
   /**
    * Create a user cart for merging scenarios
    */
-  async createUserCart(customerId: string, options: CreateTestCartOptions = {}): Promise<Cart> {
+  async createUserCart(
+    customerId: string,
+    options: CreateTestCartOptions = {},
+  ): Promise<Cart> {
     return this.createCart({
       ...options,
       customerId,
@@ -237,15 +250,15 @@ export class CartTestFactory {
    */
   async createCartWithProduct(
     product: Product,
-    options: CreateTestCartOptions = {}
+    options: CreateTestCartOptions = {},
   ): Promise<Cart> {
     const cart = await this.createCart(options);
-    
+
     const item = this.generateMockCartItem({
       cartId: cart.id,
       productId: product.id,
       quantity: 2,
-      priceAtAdded: product.basePrice,
+      priceAtAdded: product.price,
     });
 
     const savedItem = await this.cartItemRepository.save(item);
@@ -256,7 +269,7 @@ export class CartTestFactory {
     cart.subtotal = totals.subtotal;
     cart.taxAmount = totals.taxAmount;
     cart.total = totals.total + 10; // shipping
-    
+
     await this.cartRepository.save(cart);
 
     return cart;
@@ -267,7 +280,7 @@ export class CartTestFactory {
    */
   async addItemToCart(
     cart: Cart,
-    options: CreateTestCartItemOptions = {}
+    options: CreateTestCartItemOptions = {},
   ): Promise<CartItem> {
     const item = this.generateMockCartItem({
       ...options,
@@ -279,13 +292,13 @@ export class CartTestFactory {
     // Update cart totals
     cart.items = cart.items || [];
     cart.items.push(savedItem);
-    
+
     const totals = this.calculateCartTotals(cart.items);
     cart.subtotal = totals.subtotal;
     cart.taxAmount = totals.taxAmount;
     cart.discountAmount = totals.discountAmount;
     cart.total = totals.total + (cart.shippingAmount || 10);
-    
+
     await this.cartRepository.save(cart);
 
     return savedItem;
@@ -333,11 +346,11 @@ export class CartTestFactory {
    */
   async cleanup(organizationId?: string, companyId?: string): Promise<void> {
     const whereClause: any = {};
-    
+
     if (organizationId) {
       whereClause.organizationId = toOrganizationId(organizationId);
     }
-    
+
     if (companyId) {
       whereClause.companyId = toCompanyId(companyId);
     }
