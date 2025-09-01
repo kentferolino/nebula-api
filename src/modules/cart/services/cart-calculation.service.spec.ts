@@ -250,7 +250,10 @@ describe('CartCalculationService', () => {
       cart.companyId = toCompanyId(faker.string.uuid());
       cart.subtotal = 50.0;
 
-      const result = await service.calculateShipping(cart, toCompanyId(cart.companyId));
+      const result = await service.calculateShipping(
+        cart,
+        toCompanyId(cart.companyId),
+      );
 
       expect(result).toBe(10.0);
     });
@@ -262,7 +265,10 @@ describe('CartCalculationService', () => {
       cart.items = [];
       cart.subtotal = 0;
 
-      const result = await service.calculateShipping(cart, toCompanyId(cart.companyId));
+      const result = await service.calculateShipping(
+        cart,
+        toCompanyId(cart.companyId),
+      );
 
       expect(result).toBe(0);
     });
@@ -273,7 +279,10 @@ describe('CartCalculationService', () => {
       cart.companyId = toCompanyId(faker.string.uuid());
       cart.subtotal = 500.0;
 
-      const result = await service.calculateShipping(cart, toCompanyId(cart.companyId));
+      const result = await service.calculateShipping(
+        cart,
+        toCompanyId(cart.companyId),
+      );
 
       // Current implementation returns 10.00
       // In real implementation, this would check business rules

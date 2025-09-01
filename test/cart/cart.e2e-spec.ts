@@ -10,7 +10,7 @@ import { CartItem } from '../../src/modules/cart/entities/cart-item.entity';
 import { Product } from '../../src/modules/product/entities/product.entity';
 import { Organization } from '../../src/modules/tenant/entities/organization.entity';
 import { Company } from '../../src/modules/tenant/entities/company.entity';
-import { User } from '../../src/modules/auth/entities/user.entity';
+import { User, UserRole } from '../../src/modules/auth/entities/user.entity';
 import {
   toOrganizationId,
   toCompanyId,
@@ -78,7 +78,7 @@ describe('Cart E2E Tests', () => {
       lastName: faker.person.lastName(),
       passwordHash: 'hashed_password',
       organizationId: toOrganizationId(testOrganization.id),
-      role: 'customer',
+      role: UserRole.CUSTOMER,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -112,7 +112,7 @@ describe('Cart E2E Tests', () => {
         email: testUser.email,
         organizationId: testOrganization.id,
         companyId: testCompany.id,
-        role: 'customer',
+        role: UserRole.CUSTOMER,
       },
       process.env.JWT_SECRET || 'test-secret',
       { expiresIn: '1h' },

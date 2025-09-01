@@ -145,7 +145,7 @@ describe('Tenant Management (e2e)', () => {
     const hashedPassword = await bcrypt.hash('TestPassword123!', 10);
 
     // Create super admin
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     const [_superAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
@@ -156,7 +156,7 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create organization admin
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     const [_orgAdmin] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")
@@ -167,7 +167,7 @@ describe('Tenant Management (e2e)', () => {
     );
 
     // Create regular user
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     const [_regularUser] = await dataSource.query(
       `
       INSERT INTO users (email, password, "firstName", "lastName", role, "emailVerified", "isActive")

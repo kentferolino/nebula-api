@@ -18,9 +18,7 @@ export class CartItemResolver {
   }
 
   @ResolveField(() => ProductVariant, { nullable: true })
-  productVariant(
-    @Parent() cartItem: CartItem,
-  ): ProductVariant | null {
+  productVariant(@Parent() cartItem: CartItem): ProductVariant | null {
     if (!cartItem.productVariantId) {
       return null;
     }

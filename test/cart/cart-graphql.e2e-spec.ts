@@ -9,23 +9,23 @@ import { CartModule } from '../../src/modules/cart/cart.module';
 import { AuthModule } from '../../src/modules/auth/auth.module';
 import { TenantModule } from '../../src/modules/tenant/tenant.module';
 import { ProductModule } from '../../src/modules/product/product.module';
-import { DataSource } from 'typeorm';
+// import { DataSource } from 'typeorm';
 import { faker } from '@faker-js/faker';
 import {
-  toOrganizationId,
-  toCompanyId,
-  toUserId,
+  // toOrganizationId,
+  // toCompanyId,
+  // toUserId,
   toProductId,
 } from '../../src/common/types/branded-types';
 
 describe('Cart GraphQL E2E Tests', () => {
   let app: INestApplication;
-  let dataSource: DataSource;
+  // let _dataSource: DataSource;
 
   // Test data
-  const testOrganizationId = toOrganizationId(faker.string.uuid());
-  const testCompanyId = toCompanyId(faker.string.uuid());
-  const testUserId = toUserId(faker.string.uuid());
+  // const _testOrganizationId = toOrganizationId(faker.string.uuid());
+  // const _testCompanyId = toCompanyId(faker.string.uuid());
+  // const _testUserId = toUserId(faker.string.uuid());
   const testProductId = toProductId(faker.string.uuid());
 
   // GraphQL Queries and Mutations
@@ -198,7 +198,7 @@ describe('Cart GraphQL E2E Tests', () => {
         GraphQLModule.forRoot<ApolloDriverConfig>({
           driver: ApolloDriver,
           autoSchemaFile: true,
-          context: ({ req }) => ({ req }),
+          context: ({ req }: any) => ({ req }),
         }),
         CartModule,
         AuthModule,
@@ -209,7 +209,7 @@ describe('Cart GraphQL E2E Tests', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
-    dataSource = app.get(DataSource);
+    // _dataSource = app.get(DataSource);
   });
 
   afterAll(async () => {

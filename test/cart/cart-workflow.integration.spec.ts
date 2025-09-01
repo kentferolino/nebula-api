@@ -83,14 +83,10 @@ describe('Cart Workflow Integration Tests', () => {
   describe('Complete Cart Workflow', () => {
     it('should handle complete cart lifecycle from creation to checkout', async () => {
       // Step 1: Create or get cart
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       expect(cart).toBeDefined();
       expect(cart.status).toBe(CartStatus.ACTIVE);
@@ -100,7 +96,7 @@ describe('Cart Workflow Integration Tests', () => {
       const mockProduct = new Product();
       mockProduct.id = faker.string.uuid();
       mockProduct.name = 'Test Product';
-      mockProduct.basePrice = 99.99;
+      mockProduct.price = 99.99;
       mockProduct.organizationId = testOrganizationId;
       mockProduct.companyId = testCompanyId;
 
@@ -122,10 +118,9 @@ describe('Cart Workflow Integration Tests', () => {
 
       // Step 4: Update item quantity
       const updateResult = await cartService.updateCartItem(
+        cart.id,
         addResult.data!.items[0].id,
         5,
-        testOrganizationId,
-        testCompanyId,
       );
 
       expect(updateResult.success).toBe(true);
@@ -135,7 +130,7 @@ describe('Cart Workflow Integration Tests', () => {
       const mockProduct2 = new Product();
       mockProduct2.id = faker.string.uuid();
       mockProduct2.name = 'Test Product 2';
-      mockProduct2.basePrice = 49.99;
+      mockProduct2.price = 49.99;
       mockProduct2.organizationId = testOrganizationId;
       mockProduct2.companyId = testCompanyId;
 
@@ -159,8 +154,6 @@ describe('Cart Workflow Integration Tests', () => {
       const removeResult = await cartService.removeFromCart(
         cart.id,
         addResult2.data!.items[1].id,
-        testOrganizationId,
-        testCompanyId,
       );
 
       expect(removeResult.success).toBe(true);
@@ -179,14 +172,10 @@ describe('Cart Workflow Integration Tests', () => {
       const sessionId = faker.string.uuid();
 
       // Step 1: Create guest cart
-      const guestCart = await cartService.getOrCreateCart(
-        {
-          sessionId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const guestCart = await cartService.getOrCreateCart({
+        sessionId,
+        companyId: testCompanyId,
+      });
 
       expect(guestCart).toBeDefined();
       expect(guestCart.sessionId).toBe(sessionId);
@@ -196,7 +185,7 @@ describe('Cart Workflow Integration Tests', () => {
       const mockProduct = new Product();
       mockProduct.id = faker.string.uuid();
       mockProduct.name = 'Guest Product';
-      mockProduct.basePrice = 29.99;
+      mockProduct.price = 29.99;
       mockProduct.organizationId = testOrganizationId;
       mockProduct.companyId = testCompanyId;
 
@@ -215,37 +204,28 @@ describe('Cart Workflow Integration Tests', () => {
       expect(addResult.data?.items).toHaveLength(1);
 
       // Step 3: Simulate login and merge
-      await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       const mergeResult = await cartService.mergeGuestCart(
         sessionId,
         testUserId,
-        testOrganizationId,
         testCompanyId,
       );
 
-      expect(mergeResult.success).toBe(true);
-      expect(mergeResult.data?.customerId).toBe(testUserId);
-      expect(mergeResult.data?.sessionId).toBeUndefined();
+      expect(mergeResult.mergedCart).toBeDefined();
+      expect(mergeResult.mergedCart.customerId).toBe(testUserId);
+      expect(mergeResult.mergedCart.sessionId).toBeUndefined();
     });
 
     it('should handle concurrent operations on same cart', async () => {
       // Create cart
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       // Mock multiple products
       const products = Array(5)
@@ -254,7 +234,7 @@ describe('Cart Workflow Integration Tests', () => {
           const product = new Product();
           product.id = faker.string.uuid();
           product.name = `Product ${i + 1}`;
-          product.basePrice = parseFloat(
+          product.price = parseFloat(
             faker.commerce.price({ min: 10, max: 100 }),
           );
           product.organizationId = testOrganizationId;
@@ -291,14 +271,10 @@ describe('Cart Workflow Integration Tests', () => {
 
     it('should handle cart expiry', async () => {
       // Create cart
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       // Manually set cart as expired
       cart.expiresAt = new Date(Date.now() - 1000); // Expired 1 second ago
@@ -308,7 +284,7 @@ describe('Cart Workflow Integration Tests', () => {
       const mockProduct = new Product();
       mockProduct.id = faker.string.uuid();
       mockProduct.name = 'Product';
-      mockProduct.basePrice = 19.99;
+      mockProduct.price = 19.99;
 
       jest.spyOn(productService, 'findOne').mockResolvedValue(mockProduct);
 
@@ -326,33 +302,29 @@ describe('Cart Workflow Integration Tests', () => {
 
     it('should calculate cart totals correctly', async () => {
       // Create cart
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       // Add items with known prices
       const products = [
         {
           id: faker.string.uuid(),
           name: 'Product 1',
-          basePrice: 100.0,
+          price: 100.0,
           quantity: 2,
         },
         {
           id: faker.string.uuid(),
           name: 'Product 2',
-          basePrice: 50.0,
+          price: 50.0,
           quantity: 3,
         },
         {
           id: faker.string.uuid(),
           name: 'Product 3',
-          basePrice: 25.0,
+          price: 25.0,
           quantity: 1,
         },
       ];
@@ -361,7 +333,7 @@ describe('Cart Workflow Integration Tests', () => {
         const product = new Product();
         product.id = productData.id;
         product.name = productData.name;
-        product.basePrice = productData.basePrice;
+        product.price = productData.price;
         product.organizationId = testOrganizationId;
         product.companyId = testCompanyId;
 
@@ -393,14 +365,10 @@ describe('Cart Workflow Integration Tests', () => {
 
   describe('Error Scenarios', () => {
     it('should handle product not found', async () => {
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       jest.spyOn(productService, 'findOne').mockResolvedValue(null);
 
@@ -418,19 +386,15 @@ describe('Cart Workflow Integration Tests', () => {
     });
 
     it('should handle invalid quantities', async () => {
-      const cart = await cartService.getOrCreateCart(
-        {
-          customerId: testUserId,
-          companyId: testCompanyId,
-        },
-        testOrganizationId,
-        testCompanyId,
-      );
+      const cart = await cartService.getOrCreateCart({
+        customerId: testUserId,
+        companyId: testCompanyId,
+      });
 
       const mockProduct = new Product();
       mockProduct.id = faker.string.uuid();
       mockProduct.name = 'Product';
-      mockProduct.basePrice = 19.99;
+      mockProduct.price = 19.99;
 
       jest.spyOn(productService, 'findOne').mockResolvedValue(mockProduct);
 
@@ -449,8 +413,6 @@ describe('Cart Workflow Integration Tests', () => {
       const result = await cartService.removeFromCart(
         faker.string.uuid(), // Non-existent cart
         faker.string.uuid(),
-        testOrganizationId,
-        testCompanyId,
       );
 
       expect(result.success).toBe(false);
