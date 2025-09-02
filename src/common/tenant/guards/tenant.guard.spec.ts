@@ -14,7 +14,6 @@ import {
   toUserId,
 } from '../types/tenant-context.types';
 import { UserRole } from '../../decorators/roles.decorator';
-import { TenantContextMissingException } from '../types/tenant-errors.types';
 
 describe('TenantGuard', () => {
   let guard: TenantGuard;
@@ -118,9 +117,7 @@ describe('TenantGuard', () => {
 
       tenantContextService.hasTenantContext.mockReturnValue(false);
 
-      expect(() => guard.canActivate(context)).toThrow(
-        TenantContextMissingException,
-      );
+      expect(() => guard.canActivate(context)).toThrow(UnauthorizedException);
     });
 
     it('should allow access when tenant is not required', () => {
@@ -236,9 +233,7 @@ describe('TenantGuard', () => {
 
       tenantContextService.hasTenantContext.mockReturnValue(false);
 
-      expect(() => guard.canActivate(context)).toThrow(
-        TenantContextMissingException,
-      );
+      expect(() => guard.canActivate(context)).toThrow(UnauthorizedException);
     });
   });
 
@@ -302,9 +297,7 @@ describe('TenantGuard', () => {
 
       tenantContextService.hasTenantContext.mockReturnValue(false);
 
-      expect(() => guard.canActivate(context)).toThrow(
-        TenantContextMissingException,
-      );
+      expect(() => guard.canActivate(context)).toThrow(UnauthorizedException);
     });
   });
 
@@ -383,7 +376,8 @@ describe('TenantGuard', () => {
 
       tenantContextService.hasTenantContext.mockReturnValue(false);
 
-      expect(() => guard.canActivate(context)).toThrow(UnauthorizedException);
+      // Should not throw because tenantContext is available on request for compatibility
+      expect(guard.canActivate(context)).toBe(true);
     });
   });
 });

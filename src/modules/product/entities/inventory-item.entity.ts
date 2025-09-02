@@ -28,8 +28,10 @@ export class ExclusiveProductOrVariantValidator
 {
   validate(_value: any, args: ValidationArguments) {
     const object = args.object as any;
-    const hasProduct = object.productId != null;
-    const hasVariant = object.variantId != null;
+    const hasProduct = object.productId != null && object.productId !== '';
+    const hasVariant = object.variantId != null && object.variantId !== '';
+
+    // Must have exactly one of the two
     return (hasProduct && !hasVariant) || (!hasProduct && hasVariant);
   }
 
@@ -51,7 +53,6 @@ export class InventoryItem {
 
   @Column({ type: 'uuid', nullable: true })
   @IsOptional()
-  @Validate(ExclusiveProductOrVariantValidator)
   productId?: string;
 
   @Column({ type: 'uuid', nullable: true })
@@ -60,6 +61,7 @@ export class InventoryItem {
 
   @Column('uuid')
   @IsNotEmpty()
+  @Validate(ExclusiveProductOrVariantValidator)
   companyId: CompanyId;
 
   @Column({ type: 'int', default: 0 })

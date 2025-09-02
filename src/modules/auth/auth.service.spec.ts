@@ -394,7 +394,18 @@ describe('AuthService', () => {
       expect(mockUserRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'user-id', isActive: true },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        lastName: mockUser.lastName,
+        role: mockUser.role,
+        organizationId: mockUser.organizationId,
+        companyId: mockUser.companyId,
+        emailVerified: mockUser.emailVerified,
+        createdAt: mockUser.createdAt,
+        updatedAt: mockUser.updatedAt,
+      });
     });
 
     it('should return null if user not found', async () => {
