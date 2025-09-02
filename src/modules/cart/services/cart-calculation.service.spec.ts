@@ -249,6 +249,7 @@ describe('CartCalculationService', () => {
       cart.id = faker.string.uuid();
       cart.companyId = toCompanyId(faker.string.uuid());
       cart.subtotal = 50.0;
+      cart.items = [new CartItem()]; // Cart has items
 
       const result = await service.calculateShipping(
         cart,
@@ -278,6 +279,7 @@ describe('CartCalculationService', () => {
       cart.id = faker.string.uuid();
       cart.companyId = toCompanyId(faker.string.uuid());
       cart.subtotal = 500.0;
+      cart.items = [new CartItem()]; // Cart has items
 
       const result = await service.calculateShipping(
         cart,

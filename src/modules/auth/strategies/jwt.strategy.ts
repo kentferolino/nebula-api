@@ -32,6 +32,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
+    // Return the payload info for the request context
     return {
       id: payload.sub,
       email: payload.email,

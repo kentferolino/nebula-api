@@ -122,8 +122,8 @@ export class CompanyService {
   }
 
   async remove(id: string): Promise<boolean> {
-    await this.findOne(id); // Verify company exists
-    await this.companyRepository.delete({ id });
+    const company = await this.findOne(id); // Verify company exists
+    await this.companyRepository.remove(company);
     return true;
   }
 

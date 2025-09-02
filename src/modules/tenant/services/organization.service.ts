@@ -110,7 +110,7 @@ export class OrganizationService {
       );
     }
 
-    await this.organizationRepository.delete({ id });
+    await this.organizationRepository.remove(organization);
     return true;
   }
 

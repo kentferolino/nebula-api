@@ -21,6 +21,7 @@ import { TenantGuard } from './guards/tenant.guard';
     TenantQueryBuilderService,
     TenantContextMiddleware,
     TenantGuard,
+    TypeOrmModule,
   ],
 })
 export class TenantCommonModule {}

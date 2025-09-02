@@ -97,12 +97,12 @@ export class CartItem extends BaseEntity {
   @JoinColumn({ name: 'cartId' })
   cart: Cart;
 
-  @Field(() => Product)
+  // @Field(() => Product) // TODO: Create ProductType for GraphQL
   @ManyToOne(() => Product, { eager: true })
   @JoinColumn({ name: 'productId' })
   product: Product;
 
-  @Field(() => ProductVariant, { nullable: true })
+  // @Field(() => ProductVariant, { nullable: true }) // TODO: Create ProductVariantType for GraphQL
   @ManyToOne(() => ProductVariant, { nullable: true })
   @JoinColumn({ name: 'productVariantId' })
   productVariant?: ProductVariant;

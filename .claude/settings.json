@@ -1,11 +1,7 @@
 {
   "permissions": {
     "allow": ["Bash", "Edit", "mcp__task_master_ai__*"],
-    "ask": [
-      "Bash(git commit*)",
-      "Bash(git add*)",
-      "Bash(git push*)"
-    ]
+    "ask": ["Bash(git commit*)", "Bash(git add*)", "Bash(git push*)"]
   },
   "enableAllProjectMcpServers": true,
   "hooks": {

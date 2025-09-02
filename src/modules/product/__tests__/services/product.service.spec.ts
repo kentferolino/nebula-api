@@ -35,7 +35,9 @@ describe('ProductService', () => {
         .fn()
         .mockImplementation(async (cb: (manager: any) => Promise<any>) => {
           const manager = {
-            create: jest.fn((data: Product) => productRepository.create(data)),
+            create: jest.fn((_entity: any, data: any) =>
+              productRepository.create(data),
+            ),
             save: jest.fn().mockImplementation((entity: any, data: any) => {
               if (Array.isArray(data)) {
                 return Promise.resolve(data);

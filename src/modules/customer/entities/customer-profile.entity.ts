@@ -80,7 +80,7 @@ export class CustomerProfile {
   })
   status: CustomerStatus;
 
-  @Field(() => User)
+  // @Field(() => User) // TODO: Map to UserType when needed for GraphQL
   @OneToOne(() => User, { onDelete: 'CASCADE', eager: false })
   @JoinColumn({ name: 'userId' })
   user: User;

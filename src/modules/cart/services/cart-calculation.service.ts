@@ -11,7 +11,7 @@ import { CompanyId, ProductId } from '../../../common/types/branded-types';
 @Injectable()
 export class CartCalculationService {
   private readonly DEFAULT_TAX_RATE = 0.08; // 8% default tax rate
-  private readonly DEFAULT_SHIPPING_RATE = 10; // $10 flat shipping
+  private readonly DEFAULT_SHIPPING_RATE = 10.0; // $10 flat shipping
 
   /**
    * Calculate complete cart totals with optimized single-pass algorithm
@@ -80,9 +80,11 @@ export class CartCalculationService {
    * Calculate individual cart item totals
    */
   calculateItemTotal(item: CartItem): CartItemCalculation {
-    const subtotal = item.priceAtAdded * item.quantity;
+    const price = item.priceAtAdded || 0;
+    const quantity = item.quantity || 0;
+    const subtotal = price * quantity;
     const taxAmount = subtotal * (item.taxRateAtAdded || this.DEFAULT_TAX_RATE);
-    const discountAmount = subtotal * (item.discountPercentage / 100);
+    const discountAmount = subtotal * ((item.discountPercentage || 0) / 100);
     const total = subtotal + taxAmount - discountAmount;
 
     return {

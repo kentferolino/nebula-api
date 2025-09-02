@@ -8,10 +8,35 @@ import {
   JoinColumn,
   Check,
 } from 'typeorm';
-import { IsNotEmpty, IsNumber, IsOptional, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  Min,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  Validate,
+  ValidationArguments,
+} from 'class-validator';
 import type { CompanyId } from '../../../common/types/branded-types';
 import { Product } from './product.entity';
 import { ProductVariant } from './product-variant.entity';
+
+@ValidatorConstraint({ name: 'exclusiveProductOrVariant', async: false })
+export class ExclusiveProductOrVariantValidator
+  implements ValidatorConstraintInterface
+{
+  validate(_value: any, args: ValidationArguments) {
+    const object = args.object as any;
+    const hasProduct = object.productId != null;
+    const hasVariant = object.variantId != null;
+    return (hasProduct && !hasVariant) || (!hasProduct && hasVariant);
+  }
+
+  defaultMessage() {
+    return 'Must have either productId or variantId, but not both';
+  }
+}
 
 @Entity('inventory_items')
 @Index(['companyId'])
@@ -20,13 +45,13 @@ import { ProductVariant } from './product-variant.entity';
 @Check(
   `("productId" IS NOT NULL AND "variantId" IS NULL) OR ("productId" IS NULL AND "variantId" IS NOT NULL)`,
 )
-// @Validate(InventoryItemValidator) // Validation is done at property level
 export class InventoryItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ type: 'uuid', nullable: true })
   @IsOptional()
+  @Validate(ExclusiveProductOrVariantValidator)
   productId?: string;
 
   @Column({ type: 'uuid', nullable: true })

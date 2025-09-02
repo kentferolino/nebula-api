@@ -9,7 +9,6 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { TenantContextService } from '../services/tenant-context.service';
 import { IRequestWithTenant } from '../types/tenant-context.types';
 import { UserRole } from '../../decorators/roles.decorator';
-import { TenantContextMissingException } from '../types/tenant-errors.types';
 
 @Injectable()
 export class TenantGuard implements CanActivate {
@@ -62,7 +61,7 @@ export class TenantGuard implements CanActivate {
       const tenantContext = (request as any).tenantContext;
 
       if (!tenantContext) {
-        throw new TenantContextMissingException(['tenantContext']);
+        throw new UnauthorizedException('Missing required tenant context');
       }
 
       // Set context from request if available

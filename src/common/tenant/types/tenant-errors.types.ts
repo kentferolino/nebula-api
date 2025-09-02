@@ -29,7 +29,7 @@ export class TenantAccessDeniedException extends ForbiddenException {
 export class TenantContextMissingException extends BadRequestException {
   constructor(missingFields: string[]) {
     super({
-      message: 'Tenant context is incomplete',
+      message: `Missing required tenant context: ${missingFields.join(', ')}`,
       code: 'TENANT_CONTEXT_INCOMPLETE',
       missingFields,
       timestamp: new Date().toISOString(),

@@ -89,7 +89,7 @@ export class AuthService {
 
     return {
       ...tokens,
-      user,
+      user: this.mapUserToUserType(user),
     };
   }
 
@@ -127,7 +127,7 @@ export class AuthService {
 
     return {
       ...tokens,
-      user,
+      user: this.mapUserToUserType(user),
     };
   }
 
@@ -175,14 +175,20 @@ export class AuthService {
 
     return {
       ...tokens,
-      user,
+      user: this.mapUserToUserType(user),
     };
   }
 
-  async validateUser(userId: string): Promise<User | null> {
-    return this.userRepository.findOne({
+  async validateUser(userId: string): Promise<any> {
+    const user = await this.userRepository.findOne({
       where: { id: userId, isActive: true },
     });
+
+    if (!user) {
+      return null;
+    }
+
+    return this.mapUserToUserType(user);
   }
 
   private async generateTokens(user: User) {
@@ -281,5 +287,20 @@ export class AuthService {
     );
 
     return { success: true };
+  }
+
+  private mapUserToUserType(user: User) {
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+      organizationId: user.organizationId,
+      companyId: user.companyId,
+      emailVerified: user.emailVerified,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   }
 }

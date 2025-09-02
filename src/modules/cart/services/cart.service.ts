@@ -618,7 +618,7 @@ export class CartService {
   async findById(cartId: string, companyId: CompanyId): Promise<Cart | null> {
     return await this.cartRepository.findOne({
       where: { id: cartId, companyId },
-      relations: ['items', 'items.product'],
+      relations: ['items', 'items.product', 'items.productVariant'],
     });
   }
 
