@@ -16,6 +16,10 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { Cart } from './cart.entity';
 import { Product } from '../../product/entities/product.entity';
 import { ProductVariant } from '../../product/entities/product-variant.entity';
+import {
+  ProductType,
+  ProductVariantType,
+} from '../../product/dto/product.type';
 import type { ProductId } from '../../../common/types/branded-types';
 
 @ObjectType()
@@ -97,12 +101,12 @@ export class CartItem extends BaseEntity {
   @JoinColumn({ name: 'cartId' })
   cart: Cart;
 
-  // @Field(() => Product) // TODO: Create ProductType for GraphQL
+  @Field(() => ProductType)
   @ManyToOne(() => Product, { eager: true })
   @JoinColumn({ name: 'productId' })
   product: Product;
 
-  // @Field(() => ProductVariant, { nullable: true }) // TODO: Create ProductVariantType for GraphQL
+  @Field(() => ProductVariantType, { nullable: true })
   @ManyToOne(() => ProductVariant, { nullable: true })
   @JoinColumn({ name: 'productVariantId' })
   productVariant?: ProductVariant;

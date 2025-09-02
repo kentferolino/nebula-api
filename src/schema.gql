@@ -2,10 +2,82 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AddCartItemInput {
+  customerId: ID
+  productId: ID!
+  productVariantId: ID
+  quantity: Int!
+}
+
+"""Type of customer address"""
+enum AddressType {
+  BILLING
+  BOTH
+  SHIPPING
+}
+
 type AuthResponse {
   accessToken: String!
   refreshToken: String!
   user: UserType!
+}
+
+type Cart {
+  createdAt: DateTime!
+  currency: String
+  customer: CustomerProfile
+  customerId: ID
+  discountAmount: Float!
+  expiresAt: DateTime!
+  id: ID!
+  isEmpty: Boolean!
+  isExpired: Boolean!
+  isGuest: Boolean!
+  itemCount: Float!
+  items: [CartItem!]!
+  sessionId: String
+  shippingAmount: Float!
+  status: CartStatus!
+  subtotal: Float!
+  taxAmount: Float!
+  total: Float!
+  updatedAt: DateTime!
+  version: Float!
+}
+
+type CartItem {
+  cartId: ID!
+  createdAt: DateTime!
+  currentPrice: Float
+  discountAmount: Float!
+  discountPercentage: Float!
+  id: ID!
+  isAvailable: Boolean!
+  priceAtAdded: Float!
+  priceChanged: Boolean!
+  priceDifference: Float
+  priceDifferencePercentage: Float
+  product: ProductType!
+  productId: ID!
+  productVariant: ProductVariantType
+  productVariantId: ID
+  quantity: Int!
+  subtotal: Float!
+  taxAmount: Float!
+  taxRateAtAdded: Float!
+  total: Float!
+  unavailableReason: String
+  updatedAt: DateTime!
+  version: Float!
+}
+
+"""The status of a shopping cart"""
+enum CartStatus {
+  ABANDONED
+  ACTIVE
+  CONVERTED
+  EXPIRED
+  MERGED
 }
 
 type CompanyStatsType {
@@ -28,6 +100,28 @@ type CompanyType {
   website: String
 }
 
+input CreateAddressInput {
+  city: String!
+  company: String
+  country: String!
+  firstName: String!
+  isDefault: Boolean! = false
+  label: String
+  lastName: String!
+  phone: String
+  postalCode: String!
+  state: String!
+  street: String!
+  street2: String
+  type: AddressType! = BOTH
+}
+
+input CreateCartInput {
+  currency: String
+  customerId: ID
+  sessionId: String
+}
+
 input CreateCompanyInput {
   code: String!
   currency: String! = "USD"
@@ -45,6 +139,60 @@ input CreateOrganizationInput {
   stripeCustomerId: String
 }
 
+type CustomerAddress {
+  city: String!
+  company: String
+  companyId: String!
+  country: String!
+  createdAt: DateTime!
+  customerProfile: CustomerProfile!
+  customerProfileId: String!
+  firstName: String!
+  id: ID!
+  isActive: Boolean!
+  isDefault: Boolean!
+  label: String
+  lastName: String!
+  phone: String
+  postalCode: String!
+  state: String!
+  street: String!
+  street2: String
+  type: AddressType!
+  updatedAt: DateTime!
+}
+
+input CustomerPreferencesInput {
+  currency: String! = "USD"
+  emailMarketing: Boolean! = true
+  language: String! = "en"
+  pushNotifications: Boolean! = false
+  smsMarketing: Boolean! = false
+  timezone: String! = "America/New_York"
+}
+
+type CustomerProfile {
+  """Number of active addresses"""
+  addressCount: Float!
+  addresses: [CustomerAddress!]!
+  companyId: String!
+  createdAt: DateTime!
+  dateOfBirth: DateTime
+
+  """Full name of the customer"""
+  fullName: String!
+  id: ID!
+  marketingOptIn: Boolean!
+  phone: String
+  preferences: String
+
+  """Primary address formatted"""
+  primaryAddress: String
+  status: String!
+  updatedAt: DateTime!
+  userId: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -56,18 +204,44 @@ input LoginInput {
 }
 
 type Mutation {
+  addToCart(input: AddCartItemInput!): Cart!
   changePassword(currentPassword: String!, newPassword: String!): Boolean!
+  clearCart(cartId: ID!): Cart!
+  createCart(input: CreateCartInput!): Cart!
   createCompany(input: CreateCompanyInput!): CompanyType!
+
+  """Create a new address"""
+  createCustomerAddress(input: CreateAddressInput!): CustomerAddress!
   createOrganization(input: CreateOrganizationInput!): OrganizationType!
+
+  """Deactivate customer account"""
+  deactivateCustomerAccount: Boolean!
+
+  """Delete an address"""
+  deleteCustomerAddress(id: ID!): Boolean!
   login(input: LoginInput!): AuthResponse!
   logout(refreshToken: String!): Boolean!
+  mergeGuestCart(sessionId: String!): Cart!
   refreshToken(refreshToken: String!): AuthResponse!
   register(input: RegisterInput!): AuthResponse!
+
+  """Register a new customer"""
+  registerCustomer(input: RegisterCustomerInput!): AuthResponse!
   removeCompany(id: ID!): Boolean!
+  removeFromCart(input: RemoveCartItemInput!): Cart!
   removeOrganization(id: ID!): Boolean!
   revokeAllTokens: Boolean!
+
+  """Set an address as default"""
+  setDefaultAddress(id: ID!): CustomerAddress!
   toggleCompanyActive(id: ID!): CompanyType!
   updateCompany(input: UpdateCompanyInput!): CompanyType!
+
+  """Update an address"""
+  updateCustomerAddress(input: UpdateAddressInput!): CustomerAddress!
+
+  """Update customer profile"""
+  updateCustomerProfile(input: UpdateCustomerProfileInput!): CustomerProfile!
   updateOrganization(input: UpdateOrganizationInput!): OrganizationType!
 }
 
@@ -98,12 +272,48 @@ type OrganizationType {
   updatedAt: DateTime!
 }
 
+type ProductType {
+  categoryId: String
+  cost: Float
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  imageUrl: String
+  name: String!
+  price: Float!
+  sku: String!
+  status: String!
+  trackInventory: Boolean!
+  updatedAt: DateTime!
+}
+
+type ProductVariantType {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  price: Float!
+  productId: String!
+  sku: String!
+  updatedAt: DateTime!
+}
+
 type Query {
+  activeCart: Cart
+  cart(id: ID!): Cart
   companies(organizationId: ID): [CompanyType!]!
   companiesByOrganization(organizationId: ID!): [CompanyType!]!
   company(id: ID!): CompanyType!
   companyByCode(code: String!, organizationId: ID!): CompanyType!
   companyStats(id: ID!): CompanyStatsType!
+
+  """Get a specific address"""
+  customerAddress(id: ID!): CustomerAddress
+
+  """Get all customer addresses"""
+  customerAddresses: [CustomerAddress!]!
+
+  """Get current customer profile"""
+  customerProfile: CustomerProfile!
   health: String!
   me: UserType!
   myCompanies: [CompanyType!]!
@@ -114,6 +324,16 @@ type Query {
   version: String!
 }
 
+input RegisterCustomerInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  marketingOptIn: Boolean! = true
+  password: String!
+  phone: String
+  preferences: CustomerPreferencesInput
+}
+
 input RegisterInput {
   companyId: String
   email: String!
@@ -121,6 +341,11 @@ input RegisterInput {
   lastName: String
   organizationId: String
   password: String!
+}
+
+input RemoveCartItemInput {
+  cartId: ID!
+  productId: ID!
 }
 
 """Organization subscription plan levels"""
@@ -139,6 +364,23 @@ enum SubscriptionStatus {
   TRIALING
 }
 
+input UpdateAddressInput {
+  city: String
+  company: String
+  country: String
+  firstName: String
+  id: ID!
+  isDefault: Boolean = false
+  label: String
+  lastName: String
+  phone: String
+  postalCode: String
+  state: String
+  street: String
+  street2: String
+  type: AddressType = BOTH
+}
+
 input UpdateCompanyInput {
   code: String
   currency: String = "USD"
@@ -148,6 +390,15 @@ input UpdateCompanyInput {
   organizationId: ID
   timezone: String = "UTC"
   website: String
+}
+
+input UpdateCustomerProfileInput {
+  dateOfBirth: String
+  firstName: String
+  lastName: String
+  marketingOptIn: Boolean
+  phone: String
+  preferences: CustomerPreferencesInput
 }
 
 input UpdateOrganizationInput {
