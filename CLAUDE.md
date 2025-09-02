@@ -1,5 +1,20 @@
 # Nebula API - Multi-Tenant E-Commerce Platform
 
+## IMPORTANT: Development Rules
+
+### Git Commit Policy
+**NEVER commit changes without explicit user permission.** This includes:
+- No `git commit` commands
+- No `git add` followed by `git commit`
+- No automatic commits after making changes
+- Only suggest commit messages when asked
+- The user will handle all commits manually
+
+When changes are ready to commit:
+1. Inform the user that changes are ready
+2. Suggest a commit message if requested
+3. Let the user execute the commit
+
 ## Project Overview
 
 **Nebula API** is a multi-tenant B2C e-commerce SaaS platform built with NestJS and GraphQL. It enables organizations to manage multiple companies, each with their own product catalog, customers, and orders.
