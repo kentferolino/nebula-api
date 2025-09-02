@@ -2,21 +2,41 @@ import { Injectable } from '@nestjs/common';
 import { InventoryService } from '../../product/services/inventory.service';
 import { Cart } from '../entities/cart.entity';
 import { CartInventoryValidation } from '../interfaces/cart-operation.interface';
-import { ProductId, CompanyId } from '../../../common/types/branded-types';
+import type { ProductId, CompanyId } from '../../../common/types/branded-types';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  CircuitBreakerProtected,
+  CircuitBreakerWithFallback,
+} from '../../../common/decorators/circuit-breaker.decorator';
 
 @Injectable()
 export class CartInventoryService {
   constructor(private readonly inventoryService: InventoryService) {}
 
   /**
-   * Check if product quantity is available
+   * Check if product quantity is available with circuit breaker protection
    */
+  @CircuitBreakerWithFallback(
+    // Fallback function returns conservative response when service is down
+    async () => {
+      return { available: false, availableQuantity: 0, fromFallback: true };
+    },
+    {
+      name: 'checkAvailability',
+      timeout: 5000,
+      errorThresholdPercentage: 60,
+      resetTimeout: 20000,
+    },
+  )
   async checkAvailability(
     productId: ProductId,
     quantity: number,
     _companyId: CompanyId,
-  ): Promise<{ available: boolean; availableQuantity: number }> {
+  ): Promise<{
+    available: boolean;
+    availableQuantity: number;
+    fromFallback?: boolean;
+  }> {
     const inventory =
       await this.inventoryService.getInventoryByProduct(productId);
 
@@ -68,8 +88,14 @@ export class CartInventoryService {
   }
 
   /**
-   * Reserve inventory for checkout using atomic operations
+   * Reserve inventory for checkout using atomic operations with circuit breaker
    */
+  @CircuitBreakerProtected({
+    name: 'reserveInventory',
+    timeout: 10000, // 10 seconds for reservation operations
+    errorThresholdPercentage: 50,
+    resetTimeout: 30000,
+  })
   async reserveCartInventory(
     cart: Cart,
     reservationMinutes = 15,

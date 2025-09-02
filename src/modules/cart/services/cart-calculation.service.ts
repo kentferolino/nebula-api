@@ -14,10 +14,10 @@ export class CartCalculationService {
   private readonly DEFAULT_SHIPPING_RATE = 10; // $10 flat shipping
 
   /**
-   * Calculate complete cart totals
+   * Calculate complete cart totals with optimized single-pass algorithm
    */
   async calculateCartTotals(cart: Cart): Promise<CartTotals> {
-    if (!cart.items || cart.items.length === 0) {
+    if (!cart.items?.length) {
       return {
         subtotal: 0,
         taxAmount: 0,
@@ -29,41 +29,50 @@ export class CartCalculationService {
       };
     }
 
-    // Calculate subtotal
-    const subtotal = cart.items.reduce((sum, item) => {
-      return sum + item.priceAtAdded * item.quantity;
-    }, 0);
+    // Single pass calculation for better performance
+    const totals = cart.items.reduce(
+      (acc, item) => {
+        const itemSubtotal = this.roundToDecimal(
+          item.priceAtAdded * item.quantity,
+        );
+        const itemTax = this.roundToDecimal(
+          itemSubtotal * (item.taxRateAtAdded || this.DEFAULT_TAX_RATE),
+        );
+        const itemDiscount = this.roundToDecimal(
+          itemSubtotal * (item.discountPercentage / 100),
+        );
 
-    // Calculate tax
-    const taxAmount = cart.items.reduce((sum, item) => {
-      const itemSubtotal = item.priceAtAdded * item.quantity;
-      const itemTax =
-        itemSubtotal * (item.taxRateAtAdded || this.DEFAULT_TAX_RATE);
-      return sum + itemTax;
-    }, 0);
+        return {
+          subtotal: acc.subtotal + itemSubtotal,
+          taxAmount: acc.taxAmount + itemTax,
+          discountAmount: acc.discountAmount + itemDiscount,
+          itemCount: acc.itemCount + item.quantity,
+        };
+      },
+      { subtotal: 0, taxAmount: 0, discountAmount: 0, itemCount: 0 },
+    );
 
-    // Calculate shipping (simplified - flat rate)
-    const shippingAmount =
-      cart.items.length > 0 ? this.DEFAULT_SHIPPING_RATE : 0;
+    // Calculate shipping once based on business rules
+    const shippingAmount = await this.calculateShipping(
+      cart,
+      cart.companyId as CompanyId,
+    );
 
-    // Calculate discounts
-    const discountAmount = cart.items.reduce((sum, item) => {
-      const itemSubtotal = item.priceAtAdded * item.quantity;
-      const itemDiscount = itemSubtotal * (item.discountPercentage / 100);
-      return sum + itemDiscount;
-    }, 0);
-
-    // Calculate total
-    const total = subtotal + taxAmount + shippingAmount - discountAmount;
+    const total = this.roundToDecimal(
+      totals.subtotal +
+        totals.taxAmount +
+        shippingAmount -
+        totals.discountAmount,
+    );
 
     return {
-      subtotal: this.roundToFourDecimals(subtotal),
-      taxAmount: this.roundToFourDecimals(taxAmount),
-      shippingAmount: this.roundToFourDecimals(shippingAmount),
-      discountAmount: this.roundToFourDecimals(discountAmount),
-      total: this.roundToFourDecimals(total),
+      subtotal: totals.subtotal,
+      taxAmount: totals.taxAmount,
+      shippingAmount,
+      discountAmount: totals.discountAmount,
+      total,
       currency: cart.currency || 'USD',
-      itemCount: cart.items.reduce((sum, item) => sum + item.quantity, 0),
+      itemCount: totals.itemCount,
     };
   }
 
@@ -81,10 +90,10 @@ export class CartCalculationService {
       productId: item.productId,
       quantity: item.quantity,
       unitPrice: item.priceAtAdded,
-      subtotal: this.roundToFourDecimals(subtotal),
-      taxAmount: this.roundToFourDecimals(taxAmount),
-      discountAmount: this.roundToFourDecimals(discountAmount),
-      total: this.roundToFourDecimals(total),
+      subtotal: this.roundToDecimal(subtotal),
+      taxAmount: this.roundToDecimal(taxAmount),
+      discountAmount: this.roundToDecimal(discountAmount),
+      total: this.roundToDecimal(total),
     };
   }
 
@@ -144,9 +153,10 @@ export class CartCalculationService {
   }
 
   /**
-   * Round to 4 decimal places for currency precision
+   * Round to decimal places for currency precision
    */
-  private roundToFourDecimals(value: number): number {
-    return Math.round(value * 10000) / 10000;
+  private roundToDecimal(value: number, decimals = 4): number {
+    const factor = Math.pow(10, decimals);
+    return Math.round(value * factor) / factor;
   }
 }
