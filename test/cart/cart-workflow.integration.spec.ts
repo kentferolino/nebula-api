@@ -112,19 +112,19 @@ describe('Cart Workflow Integration Tests', () => {
       const addResult = await cartService.addToCart(addInput);
 
       expect(addResult.success).toBe(true);
-      expect(addResult.data).toBeDefined();
-      expect(addResult.data?.items).toHaveLength(1);
-      expect(addResult.data?.items[0].quantity).toBe(2);
+      expect(addResult.cart).toBeDefined();
+      expect(addResult.cart?.items).toHaveLength(1);
+      expect(addResult.cart?.items[0].quantity).toBe(2);
 
       // Step 4: Update item quantity
       const updateResult = await cartService.updateCartItem(
         cart.id,
-        addResult.data!.items[0].id,
+        addResult.cart!.items[0].id,
         5,
       );
 
       expect(updateResult.success).toBe(true);
-      expect(updateResult.data?.items[0].quantity).toBe(5);
+      expect(updateResult.cart?.items[0].quantity).toBe(5);
 
       // Step 5: Add another product
       const mockProduct2 = new Product();
@@ -148,24 +148,24 @@ describe('Cart Workflow Integration Tests', () => {
       const addResult2 = await cartService.addToCart(addInput2);
 
       expect(addResult2.success).toBe(true);
-      expect(addResult2.data?.items).toHaveLength(2);
+      expect(addResult2.cart?.items).toHaveLength(2);
 
       // Step 6: Remove one item
       const removeResult = await cartService.removeFromCart(
         cart.id,
-        addResult2.data!.items[1].id,
+        addResult2.cart!.items[1].id,
       );
 
       expect(removeResult.success).toBe(true);
-      expect(removeResult.data?.items).toHaveLength(1);
+      expect(removeResult.cart?.items).toHaveLength(1);
 
       // Step 7: Clear cart
       const clearResult = await cartService.clearCart(cart.id, testCompanyId);
 
       expect(clearResult.success).toBe(true);
-      expect(clearResult.data?.items).toHaveLength(0);
-      expect(clearResult.data?.subtotal).toBe(0);
-      expect(clearResult.data?.total).toBe(0);
+      expect(clearResult.cart?.items).toHaveLength(0);
+      expect(clearResult.cart?.subtotal).toBe(0);
+      expect(clearResult.cart?.total).toBe(0);
     });
 
     it('should handle guest cart workflow', async () => {
@@ -201,7 +201,7 @@ describe('Cart Workflow Integration Tests', () => {
       const addResult = await cartService.addToCart(addInput);
 
       expect(addResult.success).toBe(true);
-      expect(addResult.data?.items).toHaveLength(1);
+      expect(addResult.cart?.items).toHaveLength(1);
 
       // Step 3: Simulate login and merge
       await cartService.getOrCreateCart({

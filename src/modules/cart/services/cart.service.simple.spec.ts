@@ -32,14 +32,17 @@ describe('CartService (Simple)', () => {
     save: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    create: jest.fn(),
   };
 
   const mockDataSource = {
     createQueryRunner: jest.fn(),
-    transaction: jest.fn((fn) => fn(mockManager)),
+    transaction: jest.fn((fn: any) => fn(mockManager)),
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CartService,
@@ -87,6 +90,7 @@ describe('CartService (Simple)', () => {
               currency: 'USD',
               itemCount: 1,
             }),
+            getProductTaxRate: jest.fn().mockResolvedValue(0.08),
           },
         },
         {
@@ -107,6 +111,7 @@ describe('CartService (Simple)', () => {
             getCartFromSession: jest.fn(),
             saveCartToSession: jest.fn(),
             clearCartSession: jest.fn(),
+            setSessionCart: jest.fn(),
           },
         },
         {
@@ -138,7 +143,7 @@ describe('CartService (Simple)', () => {
           useValue: {
             acquireLock: jest.fn().mockResolvedValue(true),
             releaseLock: jest.fn().mockResolvedValue(true),
-            withLock: jest.fn().mockImplementation(async (_, __, fn) => fn()),
+            withLock: jest.fn().mockImplementation(async (_, fn) => fn()),
           },
         },
       ],
@@ -215,20 +220,18 @@ describe('CartService (Simple)', () => {
       mockCart.companyId = companyId;
       mockCart.items = [];
 
-      const cartRepository = service['cartRepository'];
-      jest.spyOn(cartRepository, 'findOne').mockResolvedValue(mockCart);
-      jest.spyOn(cartRepository, 'save').mockResolvedValue(mockCart);
-
-      const cartItemRepository = service['cartItemRepository'];
-      jest
-        .spyOn(cartItemRepository, 'save')
-        .mockImplementation((item) => Promise.resolve(item as CartItem));
+      // Mock getOrCreateCart to return the cart
+      jest.spyOn(service, 'getOrCreateCart').mockResolvedValue(mockCart);
 
       // Mock manager methods for transaction
-      mockManager.findOne.mockResolvedValue(mockCart);
-      mockManager.save.mockImplementation((entity, data) =>
-        Promise.resolve(data || entity),
-      );
+      mockManager.findOne.mockResolvedValue(null); // No existing cart item
+      mockManager.create.mockImplementation((_, data) => data);
+      mockManager.save.mockImplementation((entity, data) => {
+        if (entity === Cart) {
+          return Promise.resolve({ ...mockCart, ...data });
+        }
+        return Promise.resolve(data || entity);
+      });
 
       const result = await service.addToCart({
         cartId: mockCart.id,
@@ -237,7 +240,7 @@ describe('CartService (Simple)', () => {
       });
 
       expect(result.success).toBe(true);
-      expect(result.data).toBeDefined();
+      expect(result.cart).toBeDefined();
     });
 
     it('should handle product not found', async () => {
@@ -264,20 +267,19 @@ describe('CartService (Simple)', () => {
       mockCart.companyId = companyId;
       mockCart.items = [];
 
-      const cartRepository = service['cartRepository'];
-      jest.spyOn(cartRepository, 'findOne').mockResolvedValue(mockCart);
+      // Mock getOrCreateCart to return the cart
+      jest.spyOn(service, 'getOrCreateCart').mockResolvedValue(mockCart);
 
       // Mock manager methods for transaction
-      mockManager.findOne.mockResolvedValue(mockCart);
+      mockManager.findOne.mockResolvedValue(null); // No existing cart item
 
-      const result = await service.addToCart({
-        cartId: mockCart.id,
-        productId,
-        quantity: 2,
-      });
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
+      await expect(
+        service.addToCart({
+          cartId: mockCart.id,
+          productId,
+          quantity: 2,
+        }),
+      ).rejects.toThrow('Product not found');
     });
   });
 

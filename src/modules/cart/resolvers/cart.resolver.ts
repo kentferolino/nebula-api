@@ -115,10 +115,10 @@ export class CartResolver {
           : undefined,
       },
     });
-    if (!result.success || !result.data) {
+    if (!result.success || !result.cart) {
       throw new Error(result.error?.message || 'Failed to add item to cart');
     }
-    return result.data;
+    return result.cart;
   }
 
   @Mutation(() => Cart)
@@ -129,12 +129,12 @@ export class CartResolver {
       input.cartId,
       input.productId,
     );
-    if (!result.success || !result.data) {
+    if (!result.success || !result.cart) {
       throw new Error(
         result.error?.message || 'Failed to remove item from cart',
       );
     }
-    return result.data;
+    return result.cart;
   }
 
   @Mutation(() => Cart)
@@ -149,10 +149,10 @@ export class CartResolver {
       cartId,
       tenantContext.companyId,
     );
-    if (!result.success || !result.data) {
+    if (!result.success || !result.cart) {
       throw new Error(result.error?.message || 'Failed to clear cart');
     }
-    return result.data;
+    return result.cart;
   }
 
   @Mutation(() => Cart)

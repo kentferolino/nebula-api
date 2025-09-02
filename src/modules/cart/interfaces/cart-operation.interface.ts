@@ -2,7 +2,7 @@ import { Cart } from '../entities/cart.entity';
 
 export interface CartOperationResult<T = Cart> {
   success: boolean;
-  data?: T;
+  cart?: T;
   error?: {
     code: string;
     message: string;
