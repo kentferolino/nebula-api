@@ -13,6 +13,7 @@ import { ProductService } from '../../product/services/product.service';
 import { Cart, CartStatus } from '../entities/cart.entity';
 import { CartItem } from '../entities/cart-item.entity';
 import { Product } from '../../product/entities/product.entity';
+import { RedisLockService } from '../../../common/services/redis-lock.service';
 import {
   toOrganizationId,
   toCompanyId,
@@ -147,6 +148,14 @@ describe('CartService', () => {
           useValue: {
             getProduct: jest.fn(),
             getProductVariant: jest.fn(),
+          },
+        },
+        {
+          provide: RedisLockService,
+          useValue: {
+            acquireLock: jest.fn().mockResolvedValue(true),
+            releaseLock: jest.fn().mockResolvedValue(true),
+            withLock: jest.fn().mockImplementation(async (_, __, fn) => fn()),
           },
         },
       ],

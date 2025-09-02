@@ -12,6 +12,7 @@ import { CartSessionService } from './cart-session.service';
 import { CartEventService } from './cart-event.service';
 import { TenantContextService } from '../../../common/tenant/services/tenant-context.service';
 import { ProductService } from '../../product/services/product.service';
+import { RedisLockService } from '../../../common/services/redis-lock.service';
 import {
   toOrganizationId,
   toCompanyId,
@@ -130,6 +131,14 @@ describe('CartService (Simple)', () => {
           useValue: {
             findOne: jest.fn(),
             getProductVariant: jest.fn(),
+          },
+        },
+        {
+          provide: RedisLockService,
+          useValue: {
+            acquireLock: jest.fn().mockResolvedValue(true),
+            releaseLock: jest.fn().mockResolvedValue(true),
+            withLock: jest.fn().mockImplementation(async (_, __, fn) => fn()),
           },
         },
       ],
